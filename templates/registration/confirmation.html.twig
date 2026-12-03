@@ -1,6 +1,60 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cadastro recebido | AG Gestão Comercial</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"><link href="{{ asset('static/ag/css/ag.css') }}" rel="stylesheet"></head>
-<body class="ag-auth"><div class="container min-vh-100 d-flex align-items-center justify-content-center py-5"><div class="card ag-card border-0 w-100" style="max-width:620px"><div class="card-body p-4 p-md-5"><div class="text-center mb-4"><span class="ag-brand-icon ag-brand-icon-lg"><i class="bi bi-receipt"></i></span><h1 class="h3 fw-bold mt-3">Cadastro recebido!</h1><p class="text-secondary">Sua primeira fatura foi gerada.</p></div>
-{% if emailSent %}<div class="alert alert-success"><i class="bi bi-envelope-check me-1"></i>Enviamos a fatura para <strong>{{ email }}</strong>.</div>{% else %}<div class="alert alert-warning">{{ emailError|default('Não foi possível enviar o e-mail. Entre em contato com o suporte.') }}</div>{% endif %}
-<div class="border rounded-3 p-3 mb-4"><div class="d-flex justify-content-between py-2 border-bottom"><span class="text-secondary">Fatura</span><strong>{{ reference }}</strong></div><div class="d-flex justify-content-between py-2 border-bottom"><span class="text-secondary">Valor</span><strong>{{ amount }}</strong></div><div class="d-flex justify-content-between py-2 border-bottom"><span class="text-secondary">Vencimento</span><strong>{{ dueDate }}</strong></div><div class="d-flex justify-content-between py-2"><span class="text-secondary">Situação</span><span class="badge text-bg-warning">Aguardando pagamento</span></div></div>
-<div class="alert alert-info"><i class="bi bi-lock me-1"></i>O acesso ao sistema será liberado após a confirmação do pagamento. Não tente entrar antes da liberação.</div><div class="text-center"><a href="{{ path('app_login') }}" class="btn btn-outline-success">Ir para o login</a></div></div></div></div></body></html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Cadastro recebido | AG Gestão Comercial</title>
+		<meta property="og:type" content="website">
+		<meta property="og:title" content="AG Gestão Comercial">
+		<meta property="og:description" content="Sua plataforma completa para gestão comercial, faturamento e controle de assinaturas.">
+		<meta property="og:image" content="{{asset('og-image.png')}}">
+		<meta property="og:image:width" content="1536">
+		<meta property="og:image:height" content="1024">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+		<link href="{{ asset('static/ag/css/ag.css') }}" rel="stylesheet">
+	</head>
+	<body class="ag-auth">
+		<div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+			<div class="card ag-card border-0 w-100" style="max-width:620px">
+				<div class="card-body p-4 p-md-5">
+					<div class="text-center mb-4">
+						<span class="ag-brand-icon ag-brand-icon-lg">
+							<i class="bi bi-receipt">
+							</i>
+						</span>
+						<h1 class="h3 fw-bold mt-3">Cadastro recebido!</h1>
+						<p class="text-secondary">Sua primeira fatura foi gerada.</p>
+					</div>
+					{% if emailSent %}<div class="alert alert-success">
+						<i class="bi bi-envelope-check me-1">
+						</i>Enviamos a fatura para <strong>{{ email }}</strong>.</div>{% else %}<div class="alert alert-warning">{{ emailError|default('Não foi possível enviar o e-mail. Entre em contato com o suporte.') }}</div>{% endif %}
+						<div class="border rounded-3 p-3 mb-4">
+							<div class="d-flex justify-content-between py-2 border-bottom">
+								<span class="text-secondary">Fatura</span>
+								<strong>{{ reference }}</strong>
+							</div>
+							<div class="d-flex justify-content-between py-2 border-bottom">
+								<span class="text-secondary">Valor</span>
+								<strong>{{ amount }}</strong>
+							</div>
+							<div class="d-flex justify-content-between py-2 border-bottom">
+								<span class="text-secondary">Vencimento</span>
+								<strong>{{ dueDate }}</strong>
+							</div>
+							<div class="d-flex justify-content-between py-2">
+								<span class="text-secondary">Situação</span>
+								<span class="badge text-bg-warning">Aguardando pagamento</span>
+							</div>
+						</div>
+						<div class="alert alert-info">
+							<i class="bi bi-lock me-1">
+						</i>O acesso ao sistema será liberado após a confirmação do pagamento. Não tente entrar antes da liberação.</div>
+						<div class="text-center">
+							<a href="{{ path('app_login') }}" class="btn btn-outline-success">Ir para o login</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</body>
+	</html>

@@ -1,48 +1,131 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Criar estabelecimento | AG Gestão Comercial</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('static/ag/css/ag.css') }}" rel="stylesheet">
-</head>
-<body class="ag-auth">
-<div class="container py-5" style="max-width: 980px">
-    <div class="text-center mb-4"><span class="ag-brand-icon ag-brand-icon-lg"><i class="bi bi-shop"></i></span><h1 class="h3 fw-bold mt-3">Cadastre seu estabelecimento</h1><p class="text-secondary">Crie sua conta no AG Gestão Comercial.</p></div>
-    {% if errors.geral|default(false) %}<div class="alert alert-danger">{{ errors.geral }}</div>{% endif %}
-    {% if not registrationEnabled %}<div class="alert alert-warning">O cadastro ainda não está liberado. A administração precisa configurar o valor mensal da assinatura.</div>{% endif %}
-    <form method="post" class="card ag-card border-0">
-        <div class="card-body p-4 p-md-5">
-            <input type="hidden" name="_token" value="{{ csrf_token('establishment_register') }}">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4"><h2 class="h5 mb-0">Dados do estabelecimento</h2><span class="badge text-bg-success">Mensalidade: R$ {{ monthlyPrice|number_format(2, ',', '.') }}</span></div>
-            <div class="row g-3">
-                <div class="col-md-4"><label class="form-label">CNPJ *</label><input class="form-control" name="documento" value="{{ data.documento|default('') }}" maxlength="18" placeholder="00.000.000/0000-00" required><div class="form-text">Aceita CNPJ numérico ou alfanumérico.</div><div class="text-danger small">{{ errors.documento|default('') }}</div></div>
-                <div class="col-md-8"><label class="form-label">Razão social *</label><input class="form-control" name="razao_social" value="{{ data.razao_social|default('') }}" maxlength="180" required><div class="text-danger small">{{ errors.razao_social|default('') }}</div></div>
-                <div class="col-md-6"><label class="form-label">Nome fantasia</label><input class="form-control" name="nome_fantasia" value="{{ data.nome_fantasia|default('') }}" maxlength="160"></div>
-                <div class="col-md-3"><label class="form-label">Telefone *</label><input class="form-control" name="telefone" value="{{ data.telefone|default('') }}" required></div>
-                <div class="col-md-3"><label class="form-label">E-mail de cobrança *</label><input type="email" class="form-control" name="email_estabelecimento" value="{{ data.email_estabelecimento|default('') }}" required><div class="text-danger small">{{ errors.email_estabelecimento|default('') }}</div></div>
-                <div class="col-md-3"><label class="form-label">CEP</label><input class="form-control" name="cep" value="{{ data.cep|default('') }}" maxlength="9"></div>
-                <div class="col-md-7"><label class="form-label">Logradouro</label><input class="form-control" name="logradouro" value="{{ data.logradouro|default('') }}" maxlength="160"></div>
-                <div class="col-md-2"><label class="form-label">Número</label><input class="form-control" name="numero" value="{{ data.numero|default('') }}" maxlength="20"></div>
-                <div class="col-md-4"><label class="form-label">Complemento</label><input class="form-control" name="complemento" value="{{ data.complemento|default('') }}"></div>
-                <div class="col-md-4"><label class="form-label">Bairro</label><input class="form-control" name="bairro" value="{{ data.bairro|default('') }}"></div>
-                <div class="col-md-3"><label class="form-label">Cidade</label><input class="form-control" name="cidade" value="{{ data.cidade|default('') }}"></div>
-                <div class="col-md-1"><label class="form-label">UF *</label><input class="form-control text-uppercase" name="uf" value="{{ data.uf|default('') }}" maxlength="2" required><div class="text-danger small">{{ errors.uf|default('') }}</div></div>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Criar estabelecimento | AG Gestão Comercial</title>
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="AG Gestão Comercial">
+        <meta property="og:description" content="Sua plataforma completa para gestão comercial, faturamento e controle de assinaturas.">
+        <meta property="og:image" content="{{asset('og-image.png')}}">
+        <meta property="og:image:width" content="1536">
+        <meta property="og:image:height" content="1024">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+        <link href="{{ asset('static/ag/css/ag.css') }}" rel="stylesheet">
+    </head>
+    <body class="ag-auth">
+        <div class="container py-5" style="max-width: 980px">
+            <div class="text-center mb-4">
+                <span class="ag-brand-icon ag-brand-icon-lg">
+                    <i class="bi bi-shop">
+                    </i>
+                </span>
+                <h1 class="h3 fw-bold mt-3">Cadastre seu estabelecimento</h1>
+                <p class="text-secondary">Crie sua conta no AG Gestão Comercial.</p>
             </div>
-            <hr class="my-4">
-            <h2 class="h5 mb-3">Dados do usuário administrador</h2>
-            <div class="row g-3">
-                <div class="col-md-6"><label class="form-label">Nome completo *</label><input class="form-control" name="nome_usuario" value="{{ data.nome_usuario|default('') }}" maxlength="120" required><div class="text-danger small">{{ errors.nome_usuario|default('') }}</div></div>
-                <div class="col-md-6"><label class="form-label">E-mail de acesso *</label><input type="email" class="form-control" name="email_usuario" value="{{ data.email_usuario|default('') }}" required autocomplete="email"><div class="text-danger small">{{ errors.email_usuario|default('') }}</div></div>
-                <div class="col-md-6"><label class="form-label">Senha *</label><input type="password" class="form-control" name="senha" minlength="12" required autocomplete="new-password"><div class="form-text">Mínimo de 12 caracteres.</div><div class="text-danger small">{{ errors.senha|default('') }}</div></div>
-            </div>
-            <div class="form-check mt-4"><input class="form-check-input" type="checkbox" name="aceite" value="1" id="aceite" required><label class="form-check-label" for="aceite">Confirmo que os dados informados estão corretos e aceito os termos de uso.</label><div class="text-danger small">{{ errors.aceite|default('') }}</div></div>
-            <div class="alert alert-info mt-4 mb-0"><i class="bi bi-shield-lock me-1"></i>Após o cadastro, será gerada a primeira fatura. O acesso permanecerá bloqueado até a confirmação do pagamento.</div>
+            {% if errors.geral|default(false) %}<div class="alert alert-danger">{{ errors.geral }}</div>{% endif %}
+            {% if not registrationEnabled %}<div class="alert alert-warning">O cadastro ainda não está liberado. A administração precisa configurar o valor mensal da assinatura.</div>{% endif %}
+            <form method="post" class="card ag-card border-0">
+                <div class="card-body p-4 p-md-5">
+                    <input type="hidden" name="_token" value="{{ csrf_token('establishment_register') }}">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                        <h2 class="h5 mb-0">Dados do estabelecimento</h2>
+                        <span class="badge text-bg-success">Mensalidade: R$ {{ monthlyPrice|number_format(2, ',', '.') }}</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">CNPJ *</label>
+                            <input class="form-control" name="documento" value="{{ data.documento|default('') }}" maxlength="18" placeholder="00.000.000/0000-00" required>
+                            <div class="form-text">Aceita CNPJ numérico ou alfanumérico.</div>
+                            <div class="text-danger small">{{ errors.documento|default('') }}</div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Razão social *</label>
+                            <input class="form-control" name="razao_social" value="{{ data.razao_social|default('') }}" maxlength="180" required>
+                            <div class="text-danger small">{{ errors.razao_social|default('') }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nome fantasia</label>
+                            <input class="form-control" name="nome_fantasia" value="{{ data.nome_fantasia|default('') }}" maxlength="160">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Telefone *</label>
+                            <input class="form-control" name="telefone" value="{{ data.telefone|default('') }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">E-mail de cobrança *</label>
+                            <input type="email" class="form-control" name="email_estabelecimento" value="{{ data.email_estabelecimento|default('') }}" required>
+                            <div class="text-danger small">{{ errors.email_estabelecimento|default('') }}</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">CEP</label>
+                            <input class="form-control" name="cep" value="{{ data.cep|default('') }}" maxlength="9">
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label">Logradouro</label>
+                            <input class="form-control" name="logradouro" value="{{ data.logradouro|default('') }}" maxlength="160">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Número</label>
+                            <input class="form-control" name="numero" value="{{ data.numero|default('') }}" maxlength="20">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Complemento</label>
+                            <input class="form-control" name="complemento" value="{{ data.complemento|default('') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Bairro</label>
+                            <input class="form-control" name="bairro" value="{{ data.bairro|default('') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Cidade</label>
+                            <input class="form-control" name="cidade" value="{{ data.cidade|default('') }}">
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">UF *</label>
+                            <input class="form-control text-uppercase" name="uf" value="{{ data.uf|default('') }}" maxlength="2" required>
+                            <div class="text-danger small">{{ errors.uf|default('') }}</div>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                    <h2 class="h5 mb-3">Dados do usuário administrador</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nome completo *</label>
+                            <input class="form-control" name="nome_usuario" value="{{ data.nome_usuario|default('') }}" maxlength="120" required>
+                            <div class="text-danger small">{{ errors.nome_usuario|default('') }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">E-mail de acesso *</label>
+                            <input type="email" class="form-control" name="email_usuario" value="{{ data.email_usuario|default('') }}" required autocomplete="email">
+                            <div class="text-danger small">{{ errors.email_usuario|default('') }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Senha *</label>
+                            <input type="password" class="form-control" name="senha" minlength="12" required autocomplete="new-password">
+                            <div class="form-text">Mínimo de 12 caracteres.</div>
+                            <div class="text-danger small">{{ errors.senha|default('') }}</div>
+                        </div>
+                    </div>
+                    <div class="form-check mt-4">
+                        <input class="form-check-input" type="checkbox" name="aceite" value="1" id="aceite" required>
+                        <label class="form-check-label" for="aceite">Confirmo que os dados informados estão corretos e aceito os termos de uso.</label>
+                        <div class="text-danger small">{{ errors.aceite|default('') }}</div>
+                    </div>
+                    <div class="alert alert-info mt-4 mb-0">
+                        <i class="bi bi-shield-lock me-1">
+                    </i>Após o cadastro, será gerada a primeira fatura. O acesso permanecerá bloqueado até a confirmação do pagamento.</div>
+                </div>
+                <div class="card-footer bg-transparent border-0 px-4 px-md-5 pb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <a href="{{ path('app_login') }}" class="text-decoration-none">Já tenho uma conta</a>
+                    <button class="btn btn-success btn-lg" type="submit" {{ not registrationEnabled ? 'disabled' : '' }}>Criar estabelecimento <i class="bi bi-arrow-right ms-1">
+                    </i>
+                    </button>
+                </div>
+            </form>
+            <p class="text-center text-secondary small mt-4">AG Apps — Soluções para aplicações online</p>
         </div>
-        <div class="card-footer bg-transparent border-0 px-4 px-md-5 pb-4 d-flex justify-content-between align-items-center flex-wrap gap-2"><a href="{{ path('app_login') }}" class="text-decoration-none">Já tenho uma conta</a><button class="btn btn-success btn-lg" type="submit" {{ not registrationEnabled ? 'disabled' : '' }}>Criar estabelecimento <i class="bi bi-arrow-right ms-1"></i></button></div>
-    </form>
-    <p class="text-center text-secondary small mt-4">AG Apps — Soluções para aplicações online</p>
-</div>
-</body></html>
+    </body>
+</html>
