@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b3d37">
+    <title>{% block title %}AG Platform{% endblock %}</title>
+    <script>(function(){try{var t=localStorage.getItem('ag-theme');if(t)document.documentElement.setAttribute('data-bs-theme',t)}catch(e){}})();</script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{{ asset('static/ag/css/ag.css') }}" rel="stylesheet">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<div class="ag-layout">
+    <aside class="ag-sidebar d-none d-lg-flex flex-column">
+        <a class="ag-brand mb-2" href="{{ path('platform_billing_index') }}"><span class="ag-brand-icon"><i class="bi bi-shield-lock"></i></span><span>AG Platform</span></a>
+        <div class="ag-nav-title">Administração</div>
+        <nav class="d-flex flex-column gap-1">
+            <a class="ag-nav-link {{ app.request.attributes.get('_route') starts with 'platform_billing' ? 'active' : '' }}" href="{{ path('platform_billing_index') }}"><i class="bi bi-building-gear"></i><span>Faturamento</span></a>
+            <a class="ag-nav-link {{ app.request.attributes.get('_route') starts with 'platform_invoice' ? 'active' : '' }}" href="{{ path('platform_invoice_index') }}"><i class="bi bi-receipt"></i><span>Invoices</span></a>
+        </nav>
+        <div class="mt-auto pt-4"><a class="ag-nav-link" href="{{ path('platform_logout') }}"><i class="bi bi-box-arrow-right"></i><span>Sair</span></a></div>
+    </aside>
+    <div class="ag-main">
+        <header class="ag-topbar">
+            <button class="btn btn-outline-secondary ag-icon-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#platformMenu"><i class="bi bi-list"></i></button>
+            <div class="ag-heading"><div class="ag-crumb">AG Platform / SUPER_ADMIN</div><h1 class="h4 mb-0">{% block page_heading %}Administração da plataforma{% endblock %}</h1></div>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary ag-icon-btn" id="agThemeToggle" type="button"><i class="bi bi-moon-stars"></i></button>
+                <span class="ag-avatar">A</span><span class="small fw-semibold d-none d-md-inline">{{ app.user.userIdentifier }}</span>
+            </div>
+        </header>
+        <main class="ag-content">{% block body %}{% endblock %}</main>
+    </div>
+</div>
+<div class="offcanvas offcanvas-start ag-sidebar ag-offcanvas" tabindex="-1" id="platformMenu">
+    <div class="offcanvas-header"><button class="btn-close btn-close-white ms-auto" data-bs-dismiss="offcanvas"></button></div>
+    <div class="offcanvas-body">
+        <a class="ag-brand mb-2" href="{{ path('platform_billing_index') }}"><span class="ag-brand-icon"><i class="bi bi-shield-lock"></i></span><span>AG Platform</span></a>
+        <nav class="d-flex flex-column gap-1">
+            <a class="ag-nav-link" href="{{ path('platform_billing_index') }}"><i class="bi bi-building-gear"></i><span>Faturamento</span></a>
+            <a class="ag-nav-link" href="{{ path('platform_invoice_index') }}"><i class="bi bi-receipt"></i><span>Invoices</span></a>
+        </nav>
+    </div>
+</div>
+{% include 'partials/_feedback.html.twig' %}
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('static/ag/js/ag.js') }}"></script>
+{% block javascripts %}{% endblock %}
+</body></html>

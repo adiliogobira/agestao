@@ -1,0 +1,128 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}PDV — Nova venda{% endblock %}
+{% block body %}
+{% if error|default(false) %}
+    <div class="alert alert-danger d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error }}</span></div>
+{% endif %}
+{% if app.request.query.get('success') %}
+    <span class="d-none" data-ag-flash="Venda registrada com sucesso."></span>
+{% endif %}
+
+<form method="post" id="sale-form" action="{{ path('sale_new') }}" class="ag-pdv">
+    <input type="hidden" name="_token" value="{{ csrf_token('sale_form') }}">
+
+    <div class="row g-4">
+        {# Coluna principal: busca e itens #}
+        <div class="col-12 col-xl-8">
+            <div class="card ag-card border-0 mb-4">
+                <div class="card-body p-4">
+                    <label class="form-label fw-semibold" for="product-search">
+                        <i class="bi bi-upc-scan me-1"></i>Buscar produto
+                    </label>
+                    <div class="position-relative">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input id="product-search" class="form-control" type="search" autocomplete="off"
+                                   placeholder="Digite nome, SKU ou EAN" data-url="{{ path('api_product_search') }}">
+                        </div>
+                        <div id="suggestions" class="list-group ag-suggestions d-none"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+                        <h2 class="h6 mb-0">Itens da venda</h2>
+                        <span class="badge text-bg-light border" id="pdv-count">0 itens</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="sale-items">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th style="width: 140px">Qtd.</th>
+                                    <th class="text-end">Preço</th>
+                                    <th class="text-end">Subtotal</th>
+                                    <th style="width: 52px"></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <div id="pdv-empty" class="ag-empty">
+                            <i class="bi bi-cart3"></i>Nenhum item adicionado. Busque um produto acima para começar.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Coluna lateral: resumo, desconto e pagamentos #}
+        <div class="col-12 col-xl-4">
+            <div class="card ag-card border-0 ag-sticky">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Resumo</h2>
+
+                    <dl class="row mb-3 small">
+                        <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
+                        <dd class="col-5 text-end mb-1" id="pdv-subtotal">R$ 0,00</dd>
+                        <dt class="col-7 fw-normal text-secondary">Já pago</dt>
+                        <dd class="col-5 text-end mb-0" id="pdv-paid">R$ 0,00</dd>
+                    </dl>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="desconto">Desconto (R$)</label>
+                        <input id="desconto" class="form-control" name="desconto" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+                    </div>
+
+                    <div class="ag-total mb-3">
+                        <span class="fw-semibold">Total</span>
+                        <strong id="pdv-total">R$ 0,00</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h6 mb-0">Pagamentos</h2>
+                    </div>
+                    <div id="payments" class="mb-2"></div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary w-100 mb-3" id="add-payment">
+                        <i class="bi bi-plus-lg me-1"></i>Adicionar forma de pagamento
+                    </button>
+
+                    <div id="pdv-balance" class="alert alert-secondary py-2 px-3 small mb-3" role="status">
+                        Adicione produtos para liberar o fechamento.
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100" id="finalize" disabled>
+                        <i class="bi bi-check2-circle me-1"></i>Finalizar venda
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+{# Modelo de linha de pagamento, clonado pelo pdv.js #}
+<template id="tpl-pay">
+    <div class="row g-2 mb-2 align-items-center js-pay-row">
+        <div class="col-5">
+            <select class="form-select" name="pagamento_forma[]" aria-label="Forma de pagamento">
+                <option value="DINHEIRO">Dinheiro</option>
+                <option value="CREDITO">Crédito</option>
+                <option value="DEBITO">Débito</option>
+                <option value="PIX">PIX</option>
+            </select>
+        </div>
+        <div class="col-5">
+            <div class="input-group">
+                <span class="input-group-text">R$</span>
+                <input class="form-control js-pay-value" name="pagamento_valor[]" type="number" step="0.01" min="0" placeholder="0,00" aria-label="Valor pago" inputmode="decimal">
+            </div>
+        </div>
+        <div class="col-2 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger js-remove-pay" aria-label="Remover pagamento">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+</template>
+{% endblock %}
+{% block javascripts %}
+<script src="{{ asset('static/ag/js/pdv.js') }}"></script>
+{% endblock %}

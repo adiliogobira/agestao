@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Categorias{% endblock %}
+{% block body %}
+<div class="ag-toolbar">
+    <div class="input-group ag-search">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" placeholder="Filtrar categorias…" aria-label="Filtrar categorias" data-table-filter="#categories-table">
+    </div>
+    <a class="btn btn-success" href="{{ path('category_new') }}"><i class="bi bi-plus-lg me-1"></i>Nova categoria</a>
+</div>
+
+<div class="card ag-card border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="categories-table">
+            <thead>
+                <tr><th>Nome</th><th>Status</th><th class="text-end">Ações</th></tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr data-search="{{ item.nome|lower }}">
+                    <td class="fw-semibold">{{ item.nome }}</td>
+                    <td>
+                        <span class="badge rounded-pill js-status {{ item.ativo ? 'text-bg-success' : 'text-bg-secondary' }}">
+                            {{ item.ativo ? 'Ativa' : 'Inativa' }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{{ path('category_status', {id: item.id}) }}" data-ajax class="d-inline js-toggle-status">
+                            <input type="hidden" name="_token" value="{{ csrf_token('category_' ~ item.id) }}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                <i class="bi bi-toggle-on me-1"></i>Alternar status
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="ag-empty"><i class="bi bi-tags"></i>Nenhuma categoria cadastrada ainda.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block javascripts %}
+<script>
+    $(document).on('ag:success', 'form.js-toggle-status', function (e, res) {
+        $(this).closest('tr').find('.js-status')
+            .toggleClass('text-bg-success', !!res.ativo)
+            .toggleClass('text-bg-secondary', !res.ativo)
+            .text(res.ativo ? 'Ativa' : 'Inativa');
+    });
+</script>
+{% endblock %}

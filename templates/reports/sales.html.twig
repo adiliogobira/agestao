@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Relatório de vendas{% endblock %}
+{% block body %}
+<div class="card ag-card border-0">
+    <div class="px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="h6 mb-0">Vendas concluídas por dia</h2>
+            <div class="small text-secondary">Últimos 90 dias com movimento</div>
+        </div>
+        <span class="badge text-bg-light border">{{ rows|length }} dia(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Data</th><th class="text-center">Vendas</th><th class="text-end">Total</th></tr>
+            </thead>
+            <tbody>
+            {% for r in rows %}
+                <tr>
+                    <td class="fw-semibold">{{ r.dia|date('d/m/Y') }}</td>
+                    <td class="text-center"><span class="badge rounded-pill text-bg-secondary">{{ r.quantidade }}</span></td>
+                    <td class="text-end fw-semibold text-success-emphasis">R$ {{ r.total|number_format(2, ',', '.') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="ag-empty"><i class="bi bi-bar-chart-line"></i>Sem vendas no período.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

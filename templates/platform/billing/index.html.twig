@@ -1,0 +1,28 @@
+{% extends 'platform/base.html.twig' %}
+{% block title %}Faturamento dos estabelecimentos{% endblock %}
+{% block page_heading %}Faturamento dos estabelecimentos{% endblock %}
+{% block body %}
+<div class="ag-toolbar">
+    <div><p class="text-secondary mb-0">Configure plano, mensalidade, vencimento e dados de cobrança de cada cliente.</p></div>
+    <form method="get" class="ag-search"><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" name="q" value="{{ search }}" placeholder="Buscar estabelecimento ou usuário"></div></form>
+</div>
+<div class="ag-card card border-0"><div class="table-responsive">
+<table class="table align-middle mb-0">
+<thead><tr><th>Estabelecimento</th><th>Plano</th><th>Mensalidade</th><th>Vencimento</th><th>Assinatura</th><th class="text-end">Ação</th></tr></thead>
+<tbody>
+{% for e in establishments %}
+{% set b = settings[e.id]|default(null) %}
+<tr>
+<td><div class="fw-semibold">{{ e.nome }}</div><div class="small text-secondary">{{ e.documento }} · #{{ e.id }}</div><div class="small text-secondary text-truncate" style="max-width:260px">{{ e.usuarios|default('Sem usuário') }}</div></td>
+<td>{{ b.plano|default('Não configurado') }}</td>
+<td>{{ b ? ('R$ '~(b.valor_mensal|number_format(2, ',', '.'))) : '—' }}</td>
+<td>{{ b and b.dia_vencimento ? 'Dia '~b.dia_vencimento : '—' }}</td>
+<td>
+{% set st = b.status_assinatura|default('NOT_CONFIGURED') %}
+<span class="badge rounded-pill {{ st == 'ACTIVE' ? 'text-bg-success' : (st == 'TRIAL' ? 'text-bg-info' : (st == 'PAST_DUE' ? 'text-bg-warning' : 'text-bg-secondary')) }}">{{ {'ACTIVE':'Ativa','PENDING_PAYMENT':'Aguardando pagamento','TRIAL':'Avaliação','PAST_DUE':'Inadimplente','SUSPENDED':'Suspensa','CANCELED':'Cancelada','NOT_CONFIGURED':'Não configurada'}[st]|default(st) }}</span>
+</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ path('platform_billing_edit',{id:e.id}) }}"><i class="bi bi-pencil-square me-1"></i>Configurar</a></td>
+</tr>
+{% else %}<tr><td colspan="6"><div class="ag-empty"><i class="bi bi-building"></i>Nenhum estabelecimento encontrado.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

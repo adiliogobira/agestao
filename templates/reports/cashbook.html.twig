@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Livro caixa{% endblock %}
+{% block body %}
+<div class="card ag-card border-0 mb-4">
+    <div class="card-body p-4">
+        <form class="row g-3 align-items-end" method="get">
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="de">De</label>
+                <input id="de" class="form-control" type="date" name="de" value="{{ de }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="ate">Até</label>
+                <input id="ate" class="form-control" type="date" name="ate" value="{{ ate }}">
+            </div>
+            <div class="col-12 col-md-auto">
+                <button class="btn btn-success w-100 px-4" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card ag-card border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Data</th><th>Tipo</th><th>Origem</th><th>Descrição</th><th class="text-end">Valor</th></tr>
+            </thead>
+            <tbody>
+            {% for r in rows %}
+                <tr>
+                    <td class="text-nowrap">{{ r.dia|date('d/m/Y') }}</td>
+                    <td><span class="badge rounded-pill {{ r.tipo == 'ENTRADA' ? 'text-bg-success' : 'text-bg-danger' }}">{{ r.tipo }}</span></td>
+                    <td class="text-secondary">{{ r.origem }}</td>
+                    <td>{{ r.descricao }}</td>
+                    <td class="text-end fw-semibold text-nowrap {{ r.tipo == 'ENTRADA' ? 'text-success-emphasis' : 'text-danger-emphasis' }}">R$ {{ r.valor|number_format(2, ',', '.') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="ag-empty"><i class="bi bi-journal-text"></i>Sem movimentações no período.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

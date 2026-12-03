@@ -1,0 +1,23 @@
+{# Área de feedback global: toasts (sucesso) e modal (erros) #}
+<div class="toast-container position-fixed top-0 end-0 p-3 ag-toasts" id="agToasts" aria-live="polite" aria-atomic="true"></div>
+
+<div class="modal fade" id="agErrorModal" tabindex="-1" aria-labelledby="agErrorTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+            <div class="modal-header border-0 pb-0">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="ag-modal-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                    <h2 class="modal-title h5 mb-0" id="agErrorTitle">Não foi possível concluir</h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body pt-3">
+                <p class="mb-0" id="agErrorMessage"></p>
+                <ul class="small text-danger-emphasis mt-2 mb-0 ps-3 d-none" id="agErrorList"></ul>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-success px-4" data-bs-dismiss="modal">Entendi</button>
+            </div>
+        </div>
+    </div>
+</div>

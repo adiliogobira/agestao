@@ -1,0 +1,43 @@
+{% import _self as ui %}
+
+{% macro link(href, label, icon, active) %}
+<a class="ag-nav-link{{ active ? ' active' : '' }}" href="{{ href }}"{{ active ? ' aria-current="page"' : '' }}>
+    <i class="bi {{ icon }}"></i><span>{{ label }}</span>
+</a>
+{% endmacro %}
+
+{% set route = app.request.attributes.get('_route') %}
+
+<a class="ag-brand mb-2" href="{{ path('app_dashboard') }}">
+    <span class="ag-brand-icon"><i class="bi bi-shop"></i></span>
+    <span>AG Gestão</span>
+</a>
+
+<div class="ag-nav-title">Operação</div>
+<nav class="d-flex flex-column gap-1" aria-label="Operação">
+    {{ ui.link(path('app_dashboard'), 'Dashboard', 'bi-grid-1x2-fill', route == 'app_dashboard') }}
+    {{ ui.link(path('sale_new'), 'PDV / Vendas', 'bi-cart3', route == 'sale_new') }}
+</nav>
+
+<div class="ag-nav-title">Cadastros</div>
+<nav class="d-flex flex-column gap-1" aria-label="Cadastros">
+    {{ ui.link(path('product_index'), 'Produtos', 'bi-box-seam', route in ['product_index', 'product_new']) }}
+    {{ ui.link(path('category_index'), 'Categorias', 'bi-tags', route in ['category_index', 'category_new']) }}
+</nav>
+
+<div class="ag-nav-title">Relatórios</div>
+<nav class="d-flex flex-column gap-1" aria-label="Relatórios">
+    {{ ui.link(path('cashbook_report'), 'Livro caixa', 'bi-journal-text', route == 'cashbook_report') }}
+    {{ ui.link(path('sales_report'), 'Relatório de vendas', 'bi-bar-chart-line', route == 'sales_report') }}
+</nav>
+
+{% if is_granted('ROLE_ADMIN') %}
+<div class="ag-nav-title">Sistema</div>
+<nav class="d-flex flex-column gap-1" aria-label="Sistema">
+    {{ ui.link(path('settings_edit'), 'Configurações', 'bi-gear', route == 'settings_edit') }}
+</nav>
+{% endif %}
+
+<div class="mt-auto pt-4">
+    <a class="ag-nav-link" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right"></i><span>Sair</span></a>
+</div>

@@ -1,0 +1,25 @@
+parameters:
+    platform_monthly_price_default: '0.00'
+    platform_payment_instructions_default: 'Entre em contato com a AG Apps para receber as instruções de pagamento.'
+    platform_mailer_from_default: 'no-reply@agapps.com.br'
+    platform_monthly_price: '%env(default:platform_monthly_price_default:PLATFORM_MONTHLY_PRICE)%'
+    platform_payment_instructions: '%env(default:platform_payment_instructions_default:PLATFORM_PAYMENT_INSTRUCTIONS)%'
+    platform_mailer_from: '%env(default:platform_mailer_from_default:PLATFORM_MAILER_FROM)%'
+    private_storage_dir: '%env(default:private_storage_default:PRIVATE_STORAGE_DIR)%'
+    private_storage_default: '%kernel.project_dir%/var/private'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Module\Fiscal\Service\PrivateFileStorage:
+        arguments:
+            $privateDir: '%private_storage_dir%'

@@ -1,0 +1,51 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Module\Security\Entity\User
+                property: email
+        platform_user_provider:
+            entity:
+                class: App\Module\Platform\Entity\PlatformUser
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        platform:
+            pattern: ^/platform
+            lazy: true
+            provider: platform_user_provider
+            form_login:
+                login_path: platform_login
+                check_path: platform_login
+                enable_csrf: true
+                csrf_token_id: authenticate_platform
+                default_target_path: platform_billing_index
+            logout:
+                path: platform_logout
+                target: platform_login
+
+        main:
+            lazy: true
+            provider: app_user_provider
+            user_checker: App\Module\Security\Checker\EstablishmentUserChecker
+            form_login:
+                login_path: app_login
+                check_path: app_login
+            logout:
+                path: app_logout
+
+                
+    access_control:
+        # O login da plataforma precisa ser público, mas o restante exige SUPER_ADMIN.
+        - { path: ^/platform/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/cadastro, roles: PUBLIC_ACCESS }
+        - { path: ^/platform, roles: ROLE_SUPER_ADMIN }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/cliente, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: ROLE_USER }

@@ -1,0 +1,26 @@
+{% extends 'platform/base.html.twig' %}
+{% block title %}Invoices e inadimplência{% endblock %}
+{% block page_heading %}Invoices e inadimplência{% endblock %}
+{% block body %}
+<div class="row g-3 mb-4">
+<div class="col-sm-6 col-xl-3"><div class="ag-card card border-0"><div class="card-body"><div class="small text-secondary">Faturas</div><div class="fs-3 fw-bold">{{ summary.total|default(0) }}</div></div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="ag-card card border-0"><div class="card-body"><div class="small text-secondary">Em aberto</div><div class="fs-3 fw-bold">{{ summary.pendentes|default(0) }}</div></div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="ag-card card border-0"><div class="card-body"><div class="small text-secondary">Inadimplentes</div><div class="fs-3 fw-bold text-danger">{{ summary.inadimplentes|default(0) }}</div></div></div></div>
+<div class="col-sm-6 col-xl-3"><div class="ag-card card border-0"><div class="card-body"><div class="small text-secondary">Total recebido</div><div class="fs-3 fw-bold">R$ {{ (summary.recebido|default(0))|number_format(2, ',', '.') }}</div></div></div></div>
+</div>
+<div class="ag-toolbar"><p class="text-secondary mb-0">Acompanhe vencimentos, pagamentos e envie lembretes por e-mail.</p>
+<form method="get"><select class="form-select" name="status" onchange="this.form.submit()"><option value="">Todas as situações</option>{% for v,l in {'OPEN':'Em aberto','PAID':'Pagas','OVERDUE':'Vencidas','CANCELED':'Canceladas'} %}<option value="{{ v }}" {{ filterStatus == v ? 'selected' : '' }}>{{ l }}</option>{% endfor %}</select></form></div>
+<div class="ag-card card border-0"><div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>Fatura</th><th>Estabelecimento</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th>Notificação</th></tr></thead><tbody>
+{% for i in invoices %}
+{% set overdue = i.status == 'OVERDUE' or (i.status == 'OPEN' and i.vencimento_em|date('Y-m-d') < 'now'|date('Y-m-d')) %}
+<tr>
+<td><span class="fw-semibold">#{{ i.id }}</span><div class="small text-secondary">{{ i.referencia|default('Mensalidade AG Gestão') }}</div></td>
+<td><div class="fw-semibold">{{ i.nome_fantasia|default(i.razao_social|default('Estabelecimento #' ~ i.estabelecimento_id)) }}</div><div class="small text-secondary">{{ i.email_cobranca|default('Sem e-mail cadastrado') }}</div></td>
+<td>{{ i.vencimento_em|date('d/m/Y') }}</td><td class="fw-semibold">R$ {{ i.valor|number_format(2, ',', '.') }}</td>
+<td><span class="badge rounded-pill {{ i.status == 'PAID' ? 'text-bg-success' : (overdue ? 'text-bg-danger' : 'text-bg-warning') }}">{{ i.status == 'PAID' ? 'Paga' : (i.status == 'CANCELED' ? 'Cancelada' : (overdue ? 'Inadimplente' : 'Em aberto')) }}</span></td>
+<td class="d-flex flex-wrap gap-1">{% if i.status != 'PAID' and i.status != 'CANCELED' %}<form method="post" action="{{ path('platform_invoice_notify',{id:i.id}) }}" data-ajax><input type="hidden" name="_token" value="{{ csrf_token('invoice_notify_' ~ i.id) }}"><button class="btn btn-sm btn-outline-primary" {{ not i.email_cobranca ? 'disabled' : '' }}><i class="bi bi-envelope me-1"></i>Notificar</button></form><form method="post" action="{{ path('platform_invoice_confirm_payment',{id:i.id}) }}" data-ajax onsubmit="return confirm('Confirma que o pagamento foi efetivamente recebido?');"><input type="hidden" name="_token" value="{{ csrf_token('invoice_pay_' ~ i.id) }}"><button class="btn btn-sm btn-outline-success"><i class="bi bi-check-circle me-1"></i>Confirmar pagamento</button></form>{% else %}<span class="small text-secondary">—</span>{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="6"><div class="ag-empty"><i class="bi bi-receipt"></i>Nenhuma invoice cadastrada.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

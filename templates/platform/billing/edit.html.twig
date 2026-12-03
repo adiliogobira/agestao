@@ -1,0 +1,27 @@
+{% extends 'platform/base.html.twig' %}
+{% block title %}Configurar faturamento{% endblock %}
+{% block page_heading %}Configurar faturamento{% endblock %}
+{% block body %}
+<div class="mb-3"><a href="{{ path('platform_billing_index') }}" class="text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Voltar aos estabelecimentos</a></div>
+<div class="row g-4">
+<div class="col-xl-8">
+<form method="post" action="{{ path('platform_billing_edit',{id:establishment.id}) }}" data-ajax class="card ag-card border-0">
+<div class="card-body p-4">
+<div class="d-flex align-items-center gap-3 mb-4"><span class="ag-modal-icon bg-success-subtle text-success"><i class="bi bi-building-gear"></i></span><div><h2 class="h5 mb-1">Estabelecimento #{{ establishment.id }} — {{ establishment.nome }}</h2><div class="small text-secondary">{{ establishment.usuarios }}</div></div></div>
+<input type="hidden" name="_token" value="{{ csrf_token('platform_billing_' ~ establishment.id) }}">
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label">Plano contratado</label><input class="form-control" name="plano" required maxlength="80" value="{{ billing.plano }}"></div>
+<div class="col-md-6"><label class="form-label">Valor mensal (R$)</label><input class="form-control" name="valor_mensal" required inputmode="decimal" value="{{ billing.valor_mensal }}"></div>
+<div class="col-md-6"><label class="form-label">Dia de vencimento</label><select class="form-select" name="dia_vencimento">{% for d in 1..28 %}<option value="{{ d }}" {{ billing.dia_vencimento == d ? 'selected' : '' }}>Dia {{ d }}</option>{% endfor %}</select></div>
+<div class="col-md-6"><label class="form-label">E-mail para cobrança</label><input class="form-control" type="email" name="email_cobranca" required value="{{ billing.email_cobranca }}"></div>
+<div class="col-md-6"><label class="form-label">Fim do período de avaliação</label><input class="form-control" type="date" name="trial_ate" value="{{ billing.trial_ate ? billing.trial_ate|date('Y-m-d') : '' }}"></div>
+<div class="col-md-6"><label class="form-label">Situação da assinatura</label><select class="form-select" name="status_assinatura">{% for value,label in {'PENDING_PAYMENT':'Aguardando pagamento','TRIAL':'Em avaliação','ACTIVE':'Ativa','PAST_DUE':'Inadimplente','SUSPENDED':'Suspensa','CANCELED':'Cancelada'} %}<option value="{{ value }}" {{ billing.status_assinatura == value ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></div>
+</div>
+<div class="alert alert-info mt-4 mb-0 small"><i class="bi bi-info-circle me-1"></i>Esta tela configura os parâmetros comerciais. A cobrança automática efetiva depende da integração com o gateway e da autorização de pagamento do estabelecimento.</div>
+</div>
+<div class="card-footer bg-transparent border-0 px-4 pb-4 text-end"><button class="btn btn-success"><i class="bi bi-check2-circle me-1"></i>Salvar faturamento</button></div>
+</form>
+</div>
+<div class="col-xl-4"><div class="card ag-card border-0"><div class="card-body"><h3 class="h6">Política de cobrança</h3><div class="d-flex justify-content-between py-2 border-bottom"><span class="text-secondary">Avaliação padrão</span><strong>15 dias</strong></div><div class="d-flex justify-content-between py-2 border-bottom"><span class="text-secondary">Periodicidade</span><strong>Mensal</strong></div><div class="d-flex justify-content-between py-2"><span class="text-secondary">Suspensão</span><strong>Manual nesta versão</strong></div><p class="small text-secondary mt-3 mb-0">A suspensão automática deve ser ativada somente após integração e conciliação confiável dos pagamentos.</p></div></div></div>
+</div>
+{% endblock %}
