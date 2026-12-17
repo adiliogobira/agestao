@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Usuários | AG Gestão{% endblock %}
+{% block page_heading %}Usuários do estabelecimento{% endblock %}
+{% block body %}
+<div class="ag-toolbar">
+    <div class="input-group ag-search">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" placeholder="Buscar por nome ou e-mail…" aria-label="Filtrar usuários" data-table-filter="#users-table">
+    </div>
+    <a class="btn btn-success" href="{{ path('user_new') }}"><i class="bi bi-person-plus me-1"></i>Novo usuário</a>
+</div>
+<div class="card ag-card border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="users-table">
+            <thead><tr><th>Usuário</th><th>Perfil</th><th>Ativação</th><th>Acesso</th><th class="text-end">Ações</th></tr></thead>
+            <tbody>
+            {% for item in items %}
+                {% set pending = item.status_usuario == 'PENDING_ACTIVATION' %}
+                {% set inactive = item.status_usuario == 'INACTIVE' %}
+                <tr data-search="{{ (item.nome ~ ' ' ~ item.email ~ ' ' ~ item.perfil)|lower }}">
+                    <td><div class="fw-semibold">{{ item.nome }}</div><div class="small text-secondary">{{ item.email }}</div></td>
+                    <td>{{ item.perfil }}</td>
+                    <td><span class="badge rounded-pill {{ pending ? 'text-bg-warning' : (inactive ? 'text-bg-secondary' : 'text-bg-success') }}">{{ pending ? 'Pendente' : (inactive ? 'Desativado' : 'Ativado') }}</span></td>
+                    <td><span class="badge rounded-pill {{ item.ativo ? 'text-bg-success' : 'text-bg-secondary' }}">{{ item.ativo ? 'Liberado' : 'Bloqueado pela assinatura' }}</span></td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ path('user_edit', {id: item.id}) }}"><i class="bi bi-pencil me-1"></i>Editar</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="ag-empty"><i class="bi bi-people"></i>Nenhum usuário cadastrado.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="form-text mt-3">A ativação da conta e a liberação financeira do estabelecimento são controles independentes.</div>
+{% endblock %}

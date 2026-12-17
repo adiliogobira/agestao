@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+{% import 'partials/_form_macros.html.twig' as f %}
+{% block page_heading %}{{ editing ? 'Editar NCM' : 'Novo NCM' }}{% endblock %}
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="card ag-card border-0">
+            <div class="card-body p-4 p-lg-5">
+                {% if error %}
+                    <div class="alert alert-danger d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error }}</span></div>
+                {% endif %}
+
+                <p class="small text-secondary mb-4">
+                    A tabela de NCM do estabelecimento guarda as alíquotas padrão de cada código. Ao cadastrar um produto,
+                    essas alíquotas são sugeridas e podem ser ajustadas no próprio produto.
+                </p>
+
+                <form method="post" action="{{ action }}" data-ajax>
+                    <input type="hidden" name="_token" value="{{ csrf_token('fiscal_ncm_form') }}">
+
+                    <section class="mb-5">
+                        {{ f.secao('1', 'Código', 'Identificação do NCM e descrição usada como referência.') }}
+                        <div class="row g-3">
+                            {{ f.campo('codigo', 'NCM', values.codigo, 'text', true, 'col-12 col-md-4', 'maxlength="8" inputmode="numeric" placeholder="00000000"', '', '8 dígitos.', errors.codigo|default(null)) }}
+                            {{ f.campo('descricao', 'Descrição', values.descricao, 'text', true, 'col-12 col-md-8', 'maxlength="255" autofocus', '', '', errors.descricao|default(null)) }}
+                            {{ f.campo('cest', 'CEST', values.cest, 'text', false, 'col-6 col-md-4', 'maxlength="7" inputmode="numeric"', '', '', errors.cest|default(null)) }}
+                            {{ f.campo('cfop_padrao', 'CFOP padrão', values.cfop_padrao, 'text', false, 'col-6 col-md-4', 'maxlength="4" inputmode="numeric" placeholder="5102"', '', 'Sugerido ao cadastrar o produto.', errors.cfop_padrao|default(null)) }}
+                        </div>
+                    </section>
+
+                    <section class="mb-5">
+                        {{ f.secao('2', 'Tributos', 'Alíquotas padrão para este NCM.') }}
+                        <div class="row g-3">
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fw-semibold" for="situacao_icms">Situação tributária do ICMS <span class="text-danger">*</span></label>
+                                <select id="situacao_icms" name="situacao_icms" class="form-select{{ errors.situacao_icms|default(null) ? ' is-invalid' : '' }}" required>
+                                    <option value="">Selecione</option>
+                                    {% for grupo, itens in situacoes %}
+                                        <optgroup label="{{ grupo }}">
+                                            {% for codigo, texto in itens %}
+                                                <option value="{{ codigo }}"{% if (values.situacao_icms ~ '') == (codigo ~ '') %} selected{% endif %}>{{ texto }}</option>
+                                            {% endfor %}
+                                        </optgroup>
+                                    {% endfor %}
+                                </select>
+                                {% if errors.situacao_icms|default(null) %}<div class="invalid-feedback">{{ errors.situacao_icms }}</div>{% endif %}
+                            </div>
+                            {{ f.campo('aliquota_icms', 'Alíquota ICMS', values.aliquota_icms, 'number', true, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_icms|default(null)) }}
+
+                            {{ f.select('cst_ipi', 'CST do IPI', values.cst_ipi, cstIpi, false, 'col-12 col-md-8', '', errors.cst_ipi|default(null)) }}
+                            {{ f.campo('aliquota_ipi', 'Alíquota IPI', values.aliquota_ipi, 'number', false, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_ipi|default(null)) }}
+
+                            {{ f.select('cst_pis', 'CST do PIS', values.cst_pis, cstPisCofins, false, 'col-12 col-md-8', '', errors.cst_pis|default(null)) }}
+                            {{ f.campo('aliquota_pis', 'Alíquota PIS', values.aliquota_pis, 'number', false, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_pis|default(null)) }}
+
+                            {{ f.select('cst_cofins', 'CST da COFINS', values.cst_cofins, cstPisCofins, false, 'col-12 col-md-8', '', errors.cst_cofins|default(null)) }}
+                            {{ f.campo('aliquota_cofins', 'Alíquota COFINS', values.aliquota_cofins, 'number', false, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_cofins|default(null)) }}
+                        </div>
+                    </section>
+
+                    <section class="mb-4">
+                        {{ f.secao('3', 'Situação', 'NCM inativo não pode ser usado em novos produtos.') }}
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="ativo" name="ativo" value="1" {{ values.ativo ? 'checked' : '' }}>
+                            <label class="form-check-label" for="ativo">NCM ativo</label>
+                        </div>
+                    </section>
+
+                    <hr class="my-4 opacity-25">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small text-secondary"><span class="text-danger">*</span> Campos obrigatórios</span>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-light" href="{{ path('fiscal_ncm_index') }}">Cancelar</a>
+                            <button type="submit" class="btn btn-success px-4"><i class="bi bi-check2 me-1"></i>Salvar NCM</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

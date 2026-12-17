@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Certificado digital e CSC{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ path('settings_edit') }}"><i class="bi bi-gear me-1"></i>Dados do emitente</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-6">
+        <div class="card ag-card border-0 h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 mb-3"><i class="bi bi-shield-lock me-1"></i>Certificado A1</h2>
+
+                {% if certificado %}
+                    <dl class="row small mb-3">
+                        <dt class="col-5 text-secondary fw-normal">Titular</dt>
+                        <dd class="col-7">{{ certificado.titular }}</dd>
+                        <dt class="col-5 text-secondary fw-normal">CNPJ</dt>
+                        <dd class="col-7">{{ certificado.cnpj }}</dd>
+                        <dt class="col-5 text-secondary fw-normal">Válido até</dt>
+                        <dd class="col-7">{{ certificado.validoAte|date('d/m/Y') }}
+                            {% if diasRestantes is not null and diasRestantes <= 30 %}
+                                <span class="badge text-bg-warning ms-1">vence em {{ diasRestantes }} dias</span>
+                            {% endif %}
+                        </dd>
+                        <dt class="col-5 text-secondary fw-normal">Impressão digital</dt>
+                        <dd class="col-7 font-monospace text-break">{{ certificado.impressaoDigital }}</dd>
+                    </dl>
+                    <div class="alert alert-light border small mb-3">
+                        <i class="bi bi-lock me-1"></i>O certificado está cifrado no banco. Ele é decifrado apenas durante a emissão e não pode ser baixado.
+                    </div>
+                    <form method="post" action="{{ path('certificado_remover') }}" onsubmit="return confirm('Remover o certificado? A emissão ficará indisponível.');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('certificado_remover') }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Remover certificado</button>
+                    </form>
+                {% else %}
+                    <p class="small text-secondary">Nenhum certificado cadastrado. Envie o arquivo A1 (.pfx ou .p12) abaixo.</p>
+                {% endif %}
+
+                <hr class="my-4 opacity-25">
+                <h3 class="h6">{{ certificado ? 'Substituir certificado' : 'Enviar certificado' }}</h3>
+                <form method="post" action="{{ path('certificado_upload') }}" enctype="multipart/form-data" class="row g-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('certificado_upload') }}">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="arquivo">Arquivo do certificado <span class="text-danger">*</span></label>
+                        <input id="arquivo" name="arquivo" type="file" class="form-control" accept=".pfx,.p12" required>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold" for="senha">Senha <span class="text-danger">*</span></label>
+                        <input id="senha" name="senha" type="password" class="form-control" autocomplete="new-password" required>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-success" type="submit"><i class="bi bi-upload me-1"></i>Guardar certificado</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="card ag-card border-0 h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 mb-3"><i class="bi bi-qr-code me-1"></i>CSC para NFC-e</h2>
+                <p class="small text-secondary">Código de Segurança do Contribuinte, emitido pela SEFAZ do seu estado. Ele gera o QR Code do cupom.</p>
+
+                {% if temCsc %}
+                    <div class="small mb-3">ID do CSC cadastrado: <span class="fw-semibold">{{ cscId }}</span>. O código não é exibido.</div>
+                {% else %}
+                    <div class="small text-warning mb-3">Nenhum CSC cadastrado. A NFC-e não pode ser emitida sem ele.</div>
+                {% endif %}
+
+                <form method="post" action="{{ path('certificado_csc') }}" class="row g-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('certificado_csc') }}">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label fw-semibold" for="csc_id">ID do CSC <span class="text-danger">*</span></label>
+                        <input id="csc_id" name="csc_id" class="form-control" inputmode="numeric" maxlength="6" required>
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <label class="form-label fw-semibold" for="csc_token">Código CSC <span class="text-danger">*</span></label>
+                        <input id="csc_token" name="csc_token" type="password" class="form-control" autocomplete="new-password" required>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-outline-success" type="submit"><i class="bi bi-check2 me-1"></i>Guardar CSC</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

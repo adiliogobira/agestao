@@ -1,0 +1,64 @@
+{% extends 'landing/base.html.twig' %}
+{% block title %}Planos — AG Gestão Comercial{% endblock %}
+{% block content %}
+<section class="lp-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold">Planos</h1>
+            <p class="text-secondary mb-0">Cobrança mensal. Pague com cartão (renovação automática) ou PIX (todo mês).</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            {% for plano in planos %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card lp-card p-4 d-flex flex-column {{ plano.destaque ? 'lp-plano-destaque' : '' }}">
+                        {% if plano.destaque %}<span class="badge text-bg-success align-self-start mb-2">Mais escolhido</span>{% endif %}
+                        <h2 class="h4 fw-bold">{{ plano.nome }}</h2>
+                        <div class="lp-preco">R$ {{ plano.valor_mensal|number_format(2, ',', '.') }}<span class="fs-6 fw-normal text-secondary">/mês</span></div>
+                        <p class="text-secondary">{{ plano.descricao }}</p>
+                        <div class="small text-secondary mb-4">{{ plano.limite_usuarios ? 'Até ' ~ plano.limite_usuarios ~ ' usuário(s)' : 'Usuários ilimitados' }}</div>
+                        <a class="btn {{ plano.destaque ? 'btn-success' : 'btn-outline-success' }} w-100 mt-auto" href="{{ path('app_login') }}">Assinar {{ plano.nome }}</a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12 text-center text-secondary">Nenhum plano disponível no momento.</div>
+            {% endfor %}
+        </div>
+
+        {% if planos|length > 0 %}
+        <div class="card lp-card mt-5">
+            <div class="table-responsive p-2">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Recurso</th>
+                            {% for plano in planos %}<th scope="col" class="text-center">{{ plano.nome }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for grupo, recursos in grupos %}
+                        <tr class="table-light"><td colspan="{{ planos|length + 1 }}" class="fw-semibold small">{{ grupo }}</td></tr>
+                        {% for codigo, rotulo in recursos %}
+                            <tr>
+                                <td>{{ rotulo }}</td>
+                                {% for plano in planos %}
+                                    <td class="text-center">{% if codigo in plano.recursos %}<i class="bi bi-check-lg text-success" aria-label="Incluído"></i>{% else %}<span class="text-secondary" aria-label="Não incluído">—</span>{% endif %}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    {% endfor %}
+                        <tr class="table-light"><td colspan="{{ planos|length + 1 }}" class="fw-semibold small">Usuários</td></tr>
+                        <tr>
+                            <td>Usuários no estabelecimento</td>
+                            {% for plano in planos %}<td class="text-center">{{ plano.limite_usuarios ?? 'Ilimitados' }}</td>{% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <p class="text-center small text-secondary mt-4">Sem contrato de fidelidade. Cancele a recorrência quando quiser; o acesso segue até o fim do período pago.</p>
+    </div>
+</section>
+{% endblock %}

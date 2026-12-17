@@ -1,0 +1,116 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Consumo {{ c.numero }}{% endblock %}
+{% block body %}
+{% set saldo = c.saldo_pendente|number_format(2, ',', '.') %}
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="card ag-card border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="h5 mb-1">{{ c.colaborador_nome }}</div>
+                        <div class="small text-secondary">{{ c.criada_em|date('d/m/Y H:i') }} · registrado por usuário nº {{ c.criado_por }}</div>
+                    </div>
+                    {% if c.cancelado_em %}<span class="badge text-bg-danger">Cancelado em {{ c.cancelado_em|date('d/m/Y H:i') }}</span>
+                    {% else %}<span class="badge text-bg-info">{{ c.situacao|replace({'_': ' '})|capitalize }}</span>{% endif %}
+                </div>
+
+                <table class="table table-sm mb-3">
+                    <tbody>
+                        <tr><th class="fw-normal text-secondary">Valor original</th><td class="text-end">R$ {{ c.valor_original|number_format(2, ',', '.') }}</td></tr>
+                        <tr><th class="fw-normal text-secondary">Descontos concedidos</th><td class="text-end">R$ {{ c.desconto|number_format(2, ',', '.') }}</td></tr>
+                        <tr><th class="fw-normal text-secondary">Subsidiado pelo estabelecimento</th><td class="text-end">R$ {{ c.subsidio|number_format(2, ',', '.') }}</td></tr>
+                        <tr><th class="fw-normal">Valor devido</th><td class="text-end fw-semibold">R$ {{ c.valor_devido|number_format(2, ',', '.') }}</td></tr>
+                        <tr><th class="fw-normal text-secondary">Valor pago</th><td class="text-end">R$ {{ c.valor_pago|number_format(2, ',', '.') }}</td></tr>
+                        <tr><th class="fw-normal">Saldo pendente</th><td class="text-end fw-semibold">R$ {{ saldo }}</td></tr>
+                    </tbody>
+                </table>
+                {% if c.observacao %}<div class="small text-secondary">Observação: {{ c.observacao }}</div>{% endif %}
+
+                <h2 class="h6 mt-4">Produtos retirados</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead><tr><th>Produto</th><th class="text-end">Qtd</th><th class="text-end">Preço original</th><th class="text-end">Preço aplicado</th><th class="text-end">Total devido</th></tr></thead>
+                        <tbody>
+                        {% for i in itens %}
+                            <tr>
+                                <td>{{ i.descricao }}</td>
+                                <td class="text-end">{{ i.quantidade|number_format(3, ',', '.') }}</td>
+                                <td class="text-end">R$ {{ i.preco_original|number_format(2, ',', '.') }}</td>
+                                <td class="text-end">R$ {{ i.preco_unitario|number_format(2, ',', '.') }}</td>
+                                <td class="text-end">R$ {{ i.total|number_format(2, ',', '.') }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card ag-card border-0">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Pagamentos</h2>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Data</th><th>Forma</th><th class="text-end">Valor</th><th>Registrado por</th><th>Situação</th></tr></thead>
+                    <tbody>
+                    {% for p in pagamentos %}
+                        <tr class="{{ p.estornado_em ? 'text-decoration-line-through text-secondary' : '' }}">
+                            <td>{{ p.data_pagamento|date('d/m/Y H:i') }}</td>
+                            <td>{{ p.forma|replace({'_': ' '}) }}{% if p.caixa_movimentacao_id %} <span class="badge text-bg-light border">caixa</span>{% endif %}</td>
+                            <td class="text-end">R$ {{ p.valor|number_format(2, ',', '.') }}</td>
+                            <td>nº {{ p.registrado_por }}</td>
+                            <td>{{ p.estornado_em ? 'Estornado' : 'Válido' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="ag-empty">Nenhum pagamento registrado.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        {% if not c.cancelado_em and habilitado and c.saldo_pendente > 0 %}
+        <div class="card ag-card border-0 mb-4">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Registrar pagamento</h2>
+                <form method="post" action="{{ path('consumo_pagar', {id: c.id}) }}" class="vstack gap-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('consumo_pagar_' ~ c.id) }}">
+                    <div><label class="form-label" for="valor">Valor (máx. R$ {{ saldo }})</label><input id="valor" name="valor" class="form-control" inputmode="decimal" required></div>
+                    <div>
+                        <label class="form-label" for="forma">Forma</label>
+                        <select id="forma" name="forma" class="form-select" required>
+                            <option value="DINHEIRO">Dinheiro</option><option value="PIX">PIX</option>
+                            <option value="CREDITO">Cartão crédito</option><option value="DEBITO">Cartão débito</option>
+                            <option value="FOLHA">Acerto em folha (apenas registro)</option>
+                        </select>
+                    </div>
+                    <div><label class="form-label" for="data_pagamento">Data do pagamento</label><input id="data_pagamento" type="datetime-local" name="data_pagamento" class="form-control" value="{{ 'now'|date('Y-m-d\\TH:i') }}" required></div>
+                    <div><label class="form-label" for="obs">Observação</label><input id="obs" name="observacao" class="form-control" maxlength="500"></div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="receber_no_caixa" name="receber_no_caixa" value="1" checked>
+                        <label class="form-check-label small" for="receber_no_caixa">Receber no caixa (lança entrada identificada como consumo interno)</label>
+                    </div>
+                    <button class="btn btn-success" type="submit">Registrar pagamento</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not c.cancelado_em and habilitado %}
+        <div class="card ag-card border-0">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Cancelar consumo</h2>
+                <p class="small text-secondary">O estoque é devolvido e os pagamentos que entraram no caixa são estornados. O registro permanece no histórico.</p>
+                <form method="post" action="{{ path('consumo_cancelar', {id: c.id}) }}" onsubmit="return confirm('Cancelar este consumo?');" class="vstack gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('consumo_cancelar_' ~ c.id) }}">
+                    <input name="motivo" class="form-control" minlength="10" maxlength="255" placeholder="Motivo (mín. 10 caracteres)" required>
+                    <button class="btn btn-outline-danger" type="submit">Cancelar consumo</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

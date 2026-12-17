@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Documento fiscal de demonstração{% endblock %}
+{% block body %}
+<div class="alert alert-warning d-flex gap-3 align-items-start">
+    <i class="bi bi-shield-exclamation fs-4"></i>
+    <div>
+        <strong>RASCUNHO — NÃO AUTORIZADO.</strong>
+        Este arquivo não é NF-e/NFC-e válido e não foi transmitido à SEFAZ.
+    </div>
+</div>
+<div class="card ag-card border-0">
+    <div class="card-body p-4">
+        <p class="mb-3"><span class="text-secondary">Referência:</span> <code>{{ result.referencia }}</code></p>
+        <pre class="bg-body-tertiary border rounded-3 p-3 mb-0 small overflow-auto">{{ result.xml }}</pre>
+    </div>
+</div>
+{% endblock %}

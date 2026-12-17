@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}NCM e alíquotas{% endblock %}
+{% block body %}
+<div class="ag-toolbar">
+    <div class="input-group ag-search">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" placeholder="Buscar por código ou descrição…" aria-label="Buscar NCM" data-table-filter="#ncm-table">
+    </div>
+    <a class="btn btn-success" href="{{ path('fiscal_ncm_new') }}"><i class="bi bi-plus-lg me-1"></i>Novo NCM</a>
+</div>
+
+<div class="card ag-card border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="ncm-table">
+            <thead>
+                <tr>
+                    <th>NCM</th>
+                    <th>Descrição</th>
+                    <th>CFOP padrão</th>
+                    <th>ICMS</th>
+                    <th>IPI / PIS / COFINS</th>
+                    <th>Status</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr data-search="{{ (item.codigo ~ ' ' ~ item.descricao)|lower }}">
+                    <td class="fw-semibold">{{ item.codigo }}</td>
+                    <td>{{ item.descricao }}{% if item.cest %}<div class="small text-secondary">CEST {{ item.cest }}</div>{% endif %}</td>
+                    <td>{{ item.cfopPadrao ?? '—' }}</td>
+                    <td class="small">
+                        <div>{{ item.situacaoIcms }}</div>
+                        <div class="text-secondary">{{ item.aliquotaIcms|number_format(2, ',', '.') }}%</div>
+                    </td>
+                    <td class="small text-nowrap">
+                        {{ item.aliquotaIpi|number_format(2, ',', '.') }}% /
+                        {{ item.aliquotaPis|number_format(2, ',', '.') }}% /
+                        {{ item.aliquotaCofins|number_format(2, ',', '.') }}%
+                    </td>
+                    <td>
+                        <span class="badge rounded-pill {{ item.ativo ? 'text-bg-success' : 'text-bg-secondary' }}">{{ item.ativo ? 'Ativo' : 'Inativo' }}</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('fiscal_ncm_edit', {id: item.id}) }}">
+                            <i class="bi bi-pencil me-1"></i>Editar
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="ag-empty"><i class="bi bi-percent"></i>Nenhum NCM cadastrado. Cadastre os códigos usados pelos seus produtos.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

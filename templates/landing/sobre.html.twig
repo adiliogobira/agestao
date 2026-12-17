@@ -1,0 +1,22 @@
+{% extends 'landing/base.html.twig' %}
+{% block title %}Sobre — AG Gestão Comercial{% endblock %}
+{% block content %}
+<section class="lp-section">
+    <div class="container" style="max-width: 880px;">
+        <h1 class="fw-bold mb-3">Sobre o sistema</h1>
+        <p class="lead text-secondary">O AG Gestão Comercial foi feito para quem vende todo dia e precisa de sistema simples, sem complicação de instalação.</p>
+        <h2 class="h4 mt-5">O que o sistema entrega</h2>
+        <ul class="text-secondary">
+            <li class="mb-2"><strong class="text-dark">PDV</strong>: venda no balcão ou com entrega, com pagamento em dinheiro, PIX, cartão de crédito ou débito, inclusive divididos.</li>
+            <li class="mb-2"><strong class="text-dark">Clientes</strong>: cadastro completo com endereço de entrega e e-mail para a nota. Cliente pode ser vinculado à venda.</li>
+            <li class="mb-2"><strong class="text-dark">Produtos e estoque</strong>: código interno, EAN, unidade, categoria, preço, custo e acréscimo de precificação.</li>
+            <li class="mb-2"><strong class="text-dark">Fiscal</strong>: tabela de NCM por estabelecimento, alíquotas de ICMS, IPI, PIS e COFINS, e emissão de NF-e e NFC-e com o certificado A1 do seu CNPJ.</li>
+            <li class="mb-2"><strong class="text-dark">Relatórios</strong>: vendas por dia, por cliente e por atendimento, e livro caixa com o cliente de cada venda.</li>
+        </ul>
+        <h2 class="h4 mt-5">Segurança e privacidade</h2>
+        <p class="text-secondary">Certificado digital e códigos de segurança ficam cifrados no banco. Cada estabelecimento vê apenas os próprios dados. Ações sobre dados pessoais ficam registradas, e o titular pode pedir exportação ou remoção.</p>
+        <p class="small text-secondary mt-4"><i class="bi bi-info-circle me-1"></i>A emissão de notas fiscais é validada em homologação antes do uso em produção.</p>
+        <a class="btn btn-success mt-3" href="{{ path('landing_planos') }}">Ver planos</a>
+    </div>
+</section>
+{% endblock %}

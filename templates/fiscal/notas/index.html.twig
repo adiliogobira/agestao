@@ -1,0 +1,136 @@
+{% extends 'base.html.twig' %}
+{% import 'partials/_form_macros.html.twig' as f %}
+{% block page_heading %}Notas fiscais{% endblock %}
+{% block body %}
+<div class="card ag-card border-0 mb-4">
+    <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h6 mb-1">Emissão pelo PDV</h2>
+            {% if emitirPdv %}
+                <span class="badge text-bg-success">Ligada</span>
+                <span class="small text-secondary ms-1">balcão: {{ modeloPdv == 55 ? 'NF-e' : 'NFC-e' }} · entrega: NF-e</span>
+            {% else %}
+                <span class="badge text-bg-secondary">Desligada</span>
+                <span class="small text-secondary ms-1">as vendas são gravadas, sem nota.</span>
+            {% endif %}
+            <a class="small ms-2" href="{{ path('settings_edit') }}">alterar nas configurações</a>
+        </div>
+        <form method="post" action="{{ path('fiscal_notas_emitir_pendentes') }}" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="hidden" name="_token" value="{{ csrf_token('fiscal_emitir_pendentes') }}">
+            <span class="small text-secondary">{{ pendentes }} venda(s) sem nota</span>
+            <select name="modelo" class="form-select form-select-sm" style="width: auto;" aria-label="Documento a emitir">
+                <option value="65">NFC-e</option>
+                <option value="55">NF-e</option>
+            </select>
+            <button class="btn btn-sm btn-success" type="submit" {{ pendentes == 0 ? 'disabled' : '' }}><i class="bi bi-lightning-charge me-1"></i>Emitir pendentes</button>
+        </form>
+    </div>
+</div>
+{% set cores = {AUTORIZADA: 'success', REJEITADA: 'danger', CANCELADA: 'secondary', ERRO: 'danger', EM_PROCESSAMENTO: 'warning', SIMULADA: 'info', RASCUNHO: 'light'} %}
+{% set rotulos = {AUTORIZADA: 'Autorizada', REJEITADA: 'Rejeitada', CANCELADA: 'Cancelada', ERRO: 'Erro', EM_PROCESSAMENTO: 'Em processamento', SIMULADA: 'Simulada', RASCUNHO: 'Rascunho'} %}
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-4">
+    {% if ambiente == 1 %}
+        <span class="badge rounded-pill text-bg-danger">Produção</span>
+    {% else %}
+        <span class="badge rounded-pill text-bg-warning">Homologação</span>
+    {% endif %}
+    {% if driver == 'simulacao' %}
+        <span class="small text-secondary"><i class="bi bi-info-circle me-1"></i>Modo simulação: nenhuma nota é enviada à SEFAZ.</span>
+    {% else %}
+        <span class="small text-secondary"><i class="bi bi-cloud-check me-1"></i>Emissor integrado via provedor.</span>
+    {% endif %}
+    <a class="btn btn-sm btn-outline-secondary ms-auto" href="{{ path('settings_edit') }}"><i class="bi bi-gear me-1"></i>Dados do emitente</a>
+</div>
+
+<div class="card ag-card border-0 mb-4">
+    <div class="px-4 pt-4 pb-2">
+        <h2 class="h6 mb-0">Vendas para emissão</h2>
+        <div class="small text-secondary">Vendas concluídas. Emita a nota a partir da venda; a numeração é automática.</div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Data</th><th>Venda</th><th>Cliente</th><th class="text-end">Total</th><th>Nota</th><th class="text-end">Ação</th></tr></thead>
+            <tbody>
+            {% for venda in vendas %}
+                {% set nota = ultimaPorVenda[venda.id] ?? null %}
+                <tr>
+                    <td class="text-nowrap">{{ venda.criadaEm|date('d/m/Y H:i') }}</td>
+                    <td class="text-secondary text-nowrap">{{ venda.numero }}</td>
+                    <td>{{ venda.nomeCliente }}</td>
+                    <td class="text-end text-nowrap">R$ {{ venda.total|number_format(2, ',', '.') }}</td>
+                    <td>
+                        {% if nota %}
+                            <span class="badge rounded-pill text-bg-{{ cores[nota.status] ?? 'light' }}">{{ rotulos[nota.status] ?? nota.status }}</span>
+                            {% if nota.numero %}<span class="small text-secondary ms-1">nº {{ nota.numero }}</span>{% endif %}
+                        {% else %}
+                            <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        {% if not nota or nota.status in ['ERRO', 'REJEITADA', 'SIMULADA'] %}
+                            <form method="post" action="{{ path('fiscal_nota_emitir', {id: venda.id, modelo: 55}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('fiscal_emitir_' ~ venda.id ~ '_55') }}">
+                                <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-file-earmark-text me-1"></i>NF-e</button>
+                            </form>
+                            <form method="post" action="{{ path('fiscal_nota_emitir', {id: venda.id, modelo: 65}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('fiscal_emitir_' ~ venda.id ~ '_65') }}">
+                                <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-upc-scan me-1"></i>NFC-e</button>
+                            </form>
+                        {% else %}
+                            <span class="small text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="ag-empty"><i class="bi bi-receipt"></i>Nenhuma venda concluída ainda.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card ag-card border-0">
+    <div class="px-4 pt-4 pb-2">
+        <h2 class="h6 mb-0">Notas emitidas</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Nº</th><th>Status</th><th>Chave de acesso</th><th>Emitida em</th><th class="text-end">Ações</th></tr></thead>
+            <tbody>
+            {% for nota in notas %}
+                <tr>
+                    <td class="fw-semibold">{{ nota.numero ?? '—' }}<div class="small text-secondary">{{ nota.modelo == '65' ? 'NFC-e' : 'NF-e' }} · série {{ nota.serie }}</div></td>
+                    <td>
+                        <span class="badge rounded-pill text-bg-{{ cores[nota.status] ?? 'light' }}">{{ rotulos[nota.status] ?? nota.status }}</span>
+                        {% if nota.mensagem %}<div class="small text-secondary mt-1">{{ nota.mensagem }}</div>{% endif %}
+                    </td>
+                    <td class="small font-monospace text-break">{{ nota.chave ?? '—' }}</td>
+                    <td class="small text-nowrap">{{ nota.emitidoEm ? nota.emitidoEm|date('d/m/Y H:i') : '—' }}</td>
+                    <td class="text-end text-nowrap">
+                        {% if nota.chave %}
+                            <form method="post" action="{{ path('fiscal_nota_consultar', {id: nota.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('fiscal_consultar_' ~ nota.id) }}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-arrow-clockwise me-1"></i>Consultar</button>
+                            </form>
+                        {% endif %}
+                        {% if nota.xmlPath %}
+                            <a class="btn btn-sm btn-outline-primary" href="{{ path('fiscal_nota_xml', {id: nota.id}) }}"><i class="bi bi-filetype-xml me-1"></i>XML</a>
+                        {% endif %}
+                        {% if nota.status == 'AUTORIZADA' %}
+                            <form method="post" action="{{ path('fiscal_nota_cancelar', {id: nota.id}) }}" class="d-inline-flex gap-1 mt-1 mt-md-0">
+                                <input type="hidden" name="_token" value="{{ csrf_token('fiscal_cancelar_' ~ nota.id) }}">
+                                <input name="justificativa" class="form-control form-control-sm" style="min-width: 220px" minlength="15" maxlength="255" required placeholder="Justificativa (mín. 15 caracteres)">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Cancelar nota</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="ag-empty"><i class="bi bi-file-earmark-text"></i>Nenhuma nota emitida ainda.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

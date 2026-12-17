@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ mode == 'new' ? 'Novo usuário' : 'Editar usuário' }} | AG Gestão{% endblock %}
+{% block page_heading %}{{ mode == 'new' ? 'Novo usuário' : 'Editar usuário' }}{% endblock %}
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+        <div class="card ag-card border-0"><div class="card-body p-4 p-lg-5">
+            {% if errors.geral is defined %}<div class="alert alert-danger">{{ errors.geral }}</div>{% endif %}
+            {% if activationUrl %}
+                <div class="alert alert-success">
+                    <div class="fw-semibold mb-2"><i class="bi bi-link-45deg me-1"></i>Novo link de ativação gerado</div>
+                    <p class="small mb-2">Copie e entregue ao colaborador. O link expira em 48 horas e só pode ser utilizado uma vez.</p>
+                    <div class="input-group"><input class="form-control" id="activationLink" readonly value="{{ activationUrl }}"><button class="btn btn-outline-success" type="button" onclick="navigator.clipboard.writeText(document.getElementById('activationLink').value)"><i class="bi bi-clipboard me-1"></i>Copiar</button></div>
+                </div>
+            {% endif %}
+            <form method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token(mode == 'new' ? 'user_new' : 'user_edit_' ~ item.id) }}">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="nome">Nome completo *</label>
+                        <input class="form-control {{ errors.nome is defined ? 'is-invalid' }}" id="nome" name="nome" maxlength="120" required value="{{ item.nome|default('') }}">
+                        {% if errors.nome is defined %}<div class="invalid-feedback">{{ errors.nome }}</div>{% endif %}
+                    </div>
+                    <div class="col-12 col-md-7">
+                        <label class="form-label fw-semibold" for="email">E-mail / usuário de acesso *</label>
+                        <input class="form-control {{ errors.email is defined ? 'is-invalid' }}" id="email" name="email" type="email" maxlength="180" required value="{{ item.email|default('') }}">
+                        {% if errors.email is defined %}<div class="invalid-feedback">{{ errors.email }}</div>{% endif %}
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label fw-semibold" for="role">Perfil de acesso *</label>
+                        {% set selectedRole = selectedRole|default(item.role|default('ROLE_USER')) %}
+                        <select class="form-select {{ errors.role is defined ? 'is-invalid' }}" id="role" name="role" required>
+                            {% for value, label in roles %}<option value="{{ value }}" {{ selectedRole == value ? 'selected' }}>{{ label }}</option>{% endfor %}
+                        </select>
+                        {% if errors.role is defined %}<div class="invalid-feedback">{{ errors.role }}</div>{% endif %}
+                    </div>
+                    {% if mode == 'edit' %}
+                    <div class="col-12 col-md-6">
+                        <label class="form-label fw-semibold" for="status_usuario">Situação da conta</label>
+                        {% if item.status_usuario == 'PENDING_ACTIVATION' %}
+                            <input type="hidden" name="status_usuario" value="PENDING_ACTIVATION">
+                            <div class="form-control bg-body-secondary">Pendente de ativação</div>
+                            <div class="form-text">A conta só poderá ser ativada pelo próprio colaborador, após definir a senha.</div>
+                        {% else %}
+                            <select class="form-select {{ errors.status_usuario is defined ? 'is-invalid' }}" id="status_usuario" name="status_usuario">
+                                <option value="ACTIVE" {{ item.status_usuario == 'ACTIVE' ? 'selected' }}>Ativo</option>
+                                <option value="INACTIVE" {{ item.status_usuario == 'INACTIVE' ? 'selected' }}>Desativado</option>
+                            </select>
+                        {% endif %}
+                        {% if errors.status_usuario is defined %}<div class="invalid-feedback">{{ errors.status_usuario }}</div>{% endif %}
+                    </div>
+                    <div class="col-12 col-md-6 d-flex align-items-end"><div class="small text-secondary pb-2">A situação financeira do estabelecimento é controlada separadamente.</div></div>
+                    {% else %}
+                    <div class="col-12"><div class="alert alert-info mb-0"><i class="bi bi-info-circle me-1"></i>O usuário será criado como pendente. A senha será definida pelo próprio colaborador no link de ativação.</div></div>
+                    {% endif %}
+                </div>
+                <hr class="my-4 opacity-25">
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-success px-4"><i class="bi bi-check2 me-1"></i>{{ mode == 'new' ? 'Criar usuário' : 'Salvar alterações' }}</button>
+                    <a class="btn btn-light" href="{{ path('user_index') }}">Voltar</a>
+                </div>
+            </form>
+            {% if mode == 'edit' and item.status_usuario == 'PENDING_ACTIVATION' %}
+                <hr class="my-4 opacity-25">
+                <form method="post" class="d-flex flex-wrap align-items-center gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('user_edit_' ~ item.id) }}">
+                    <input type="hidden" name="action" value="generate_invitation">
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Gerar novo link de ativação</button>
+                    <span class="small text-secondary">O link anterior será invalidado.</span>
+                </form>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

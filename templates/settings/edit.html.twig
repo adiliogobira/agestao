@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+{% import 'partials/_form_macros.html.twig' as f %}
+{% block page_heading %}Configurações{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ path('certificado_index') }}"><i class="bi bi-shield-lock me-1"></i>Certificado digital e CSC</a>
+</div>
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="card ag-card border-0">
+            <div class="card-body p-4 p-lg-5">
+                {% if error %}
+                    <div class="alert alert-danger d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error }}</span></div>
+                {% endif %}
+
+                <form method="post" action="{{ path('settings_edit') }}" data-ajax>
+                    <input type="hidden" name="_token" value="{{ csrf_token('settings_form') }}">
+
+                    <section class="mb-5">
+                        {{ f.secao('1', 'Emitente', 'Dados da empresa que aparecem na nota fiscal.') }}
+                        <div class="row g-3">
+                            {{ f.campo('cnpj', 'CNPJ', values.cnpj, 'text', false, 'col-12 col-md-4', 'maxlength="18" inputmode="numeric" placeholder="00.000.000/0000-00"', '', '', errors.cnpj|default(null)) }}
+                            {{ f.campo('razao_social', 'Razão social', values.razao_social, 'text', false, 'col-12 col-md-8', 'maxlength="160"', '', '', errors.razao_social|default(null)) }}
+                            {{ f.campo('inscricao_estadual', 'Inscrição estadual', values.inscricao_estadual, 'text', false, 'col-12 col-md-4', 'maxlength="14"', '', 'Somente dígitos, ou ISENTO.', errors.inscricao_estadual|default(null)) }}
+                            {{ f.select('regime_tributario', 'Regime tributário', values.regime_tributario, {'1': '1 — Simples Nacional', '2': '2 — Simples Nacional (excesso de sublimite)', '3': '3 — Regime normal'}, false, 'col-12 col-md-8', 'Define se os produtos usam CST (regime normal) ou CSOSN (Simples).', errors.regime_tributario|default(null)) }}
+                            {{ f.campo('email_contabilidade', 'E-mail da contabilidade', values.email_contabilidade, 'email', false, 'col-12', 'maxlength="180"', '', '', errors.email_contabilidade|default(null)) }}
+                        </div>
+                    </section>
+
+                    <section class="mb-5">
+                        {{ f.secao('2', 'Endereço do emitente', 'Obrigatório para emitir nota. O código IBGE é o do município da empresa.') }}
+                        <div class="row g-3">
+                            {{ f.campo('logradouro', 'Logradouro', values.logradouro, 'text', false, 'col-12 col-md-8', 'maxlength="160"', '', '', errors.logradouro|default(null)) }}
+                            {{ f.campo('numero_endereco', 'Número', values.numero_endereco, 'text', false, 'col-6 col-md-2', 'maxlength="20"', '', '', errors.numero_endereco|default(null)) }}
+                            {{ f.campo('complemento_endereco', 'Complemento', values.complemento_endereco, 'text', false, 'col-6 col-md-2', 'maxlength="100"', '', '', errors.complemento_endereco|default(null)) }}
+                            {{ f.campo('bairro', 'Bairro', values.bairro, 'text', false, 'col-12 col-md-4', 'maxlength="100"', '', '', errors.bairro|default(null)) }}
+                            {{ f.campo('cidade', 'Cidade', values.cidade, 'text', false, 'col-12 col-md-4', 'maxlength="100"', '', '', errors.cidade|default(null)) }}
+                            {{ f.campo('uf', 'UF', values.uf, 'text', false, 'col-4 col-md-1', 'maxlength="2"', '', '', errors.uf|default(null)) }}
+                            {{ f.campo('cep', 'CEP', values.cep, 'text', false, 'col-4 col-md-2', 'maxlength="9" inputmode="numeric"', '', '', errors.cep|default(null)) }}
+                            {{ f.campo('codigo_municipio', 'Código IBGE', values.codigo_municipio, 'text', false, 'col-4 col-md-3', 'maxlength="7" inputmode="numeric"', '', '7 dígitos.', errors.codigo_municipio|default(null)) }}
+                        </div>
+                    </section>
+
+                    <section class="mb-4">
+                        {{ f.secao('3', 'Precificação', 'Acréscimo padrão aplicado aos produtos sem alíquota própria.') }}
+                        <div class="row g-3">
+                            {{ f.campo('aliquota_global', 'Alíquota global de precificação', values.aliquota_global, 'number', false, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', 'Se preenchida, substitui a alíquota de cada produto no cálculo do PDV.', errors.aliquota_global|default(null)) }}
+                        </div>
+                    </section>
+
+                    <section class="mb-4">
+                        {{ f.secao('4', 'Emissão de notas pelo PDV', 'Ligada: cada venda concluída emite a nota automaticamente. Desligada: a venda é só gravada, e você emite depois em Notas fiscais.') }}
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="emitir_nfe_pdv" name="emitir_nfe_pdv" value="1" {{ values.emitir_nfe_pdv ? 'checked' : '' }}>
+                            <label class="form-check-label" for="emitir_nfe_pdv">Emitir nota automaticamente nas vendas do PDV</label>
+                        </div>
+                        <div class="row g-3">
+                            {{ f.select('modelo_nota_pdv', 'Documento para vendas de balcão', values.modelo_nota_pdv, {'65': 'NFC-e (consumidor final)', '55': 'NF-e'}, false, 'col-12 col-md-6', 'Vendas com entrega sempre usam NF-e.', null) }}
+                        </div>
+                    </section>
+
+                    <section class="mb-4">
+                        {{ f.secao('5', 'Consumo interno de colaboradores', 'Retiradas de produtos por colaboradores para consumo próprio. Desabilitado, nenhuma nova retirada é registrada; o histórico continua disponível.') }}
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="consumo_interno_habilitado" name="consumo_interno_habilitado" value="1" {{ values.consumo_interno_habilitado ? 'checked' : '' }}>
+                            <label class="form-check-label" for="consumo_interno_habilitado">Registrar consumo interno de colaboradores</label>
+                        </div>
+                        <div class="row g-3">
+                            {{ f.select('consumo_politica', 'Política de cobrança', values.consumo_politica, {'1': 'Preço normal de venda', '2': 'Preço especial para colaboradores', '3': 'Consumo subsidiado pelo estabelecimento', '4': 'Apenas registro, sem cobrança'}, false, 'col-12 col-md-8', 'O valor original de cada produto é sempre preservado no histórico.', errors.consumo_politica|default(null)) }}
+                            {{ f.campo('consumo_desconto_percentual', 'Desconto padrão (política especial)', values.consumo_desconto_percentual, 'number', false, 'col-6 col-md-4', 'step="0.01" min="0" max="100"', '%', 'Aplicado na política 2.', errors.consumo_desconto_percentual|default(null)) }}
+                        </div>
+                    </section>
+
+                    <hr class="my-4 opacity-25">
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-success px-4"><i class="bi bi-check2 me-1"></i>Salvar configurações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

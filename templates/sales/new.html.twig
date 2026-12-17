@@ -1,0 +1,221 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}PDV — Nova venda{% endblock %}
+{% block body %}
+{% if error|default(false) %}
+    <div class="alert alert-danger d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error }}</span></div>
+{% endif %}
+{% if app.request.query.get('success') %}
+    <span class="d-none" data-ag-flash="Venda registrada com sucesso."></span>
+{% endif %}
+
+<form method="post" id="sale-form" action="{{ path('sale_new') }}" class="ag-pdv">
+    <input type="hidden" name="_token" value="{{ csrf_token('sale_form') }}">
+
+    <div class="row g-4">
+        {# Coluna principal: cliente, atendimento e itens #}
+        <div class="col-12 col-xl-8">
+            {# Cliente: opcional. Sem seleção, a venda é de consumidor final. #}
+            <div class="card ag-card border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h6 mb-0"><i class="bi bi-person-check me-1"></i>Cliente</h2>
+                        <span class="small text-secondary" id="customer-mode">Consumidor final</span>
+                    </div>
+
+                    <input type="hidden" name="cliente_id" id="cliente-id" value="">
+
+                    <div id="customer-picker" class="position-relative">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input id="customer-search" class="form-control" type="search" autocomplete="off"
+                                   placeholder="Buscar cliente por nome, CPF ou e-mail (opcional)" data-url="{{ path('api_customer_search') }}">
+                        </div>
+                        <div id="customer-suggestions" class="list-group ag-suggestions d-none"></div>
+                    </div>
+
+                    <div id="customer-selected" class="d-none">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div style="min-width: 0;">
+                                <div class="fw-semibold text-truncate" id="customer-name"></div>
+                                <div class="small text-secondary text-truncate" id="customer-doc"></div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" id="customer-clear">
+                                <i class="bi bi-arrow-repeat me-1"></i>Trocar
+                            </button>
+                        </div>
+
+                        <div id="customer-options" class="mt-3 pt-3 border-top">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="enviar_nota_email" id="enviar-nota-email" value="1" disabled>
+                                <label class="form-check-label" for="enviar-nota-email">
+                                    Cliente quer receber a nota fiscal por e-mail
+                                    <span class="d-block small text-secondary" id="customer-email"></span>
+                                </label>
+                                <div class="small text-warning d-none" id="customer-no-email">Este cliente não tem e-mail cadastrado.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Forma de atendimento: sempre visível. Entrega só com cliente que tem endereço. #}
+                    <div class="mt-3 pt-3 border-top">
+                        <div class="small text-secondary fw-semibold mb-2">Forma de atendimento</div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="tipo_atendimento" id="tipo-balcao" value="BALCAO" autocomplete="off" checked>
+                                <label class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center gap-1 lh-1" for="tipo-balcao">
+                                    <i class="bi bi-shop fs-4"></i>
+                                    <span class="small">Balcão</span>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="tipo_atendimento" id="tipo-entrega" value="ENTREGA" autocomplete="off" disabled>
+                                <label class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center gap-1 lh-1" for="tipo-entrega">
+                                    <i class="bi bi-truck fs-4"></i>
+                                    <span class="small">Entrega</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="small text-secondary mt-2" id="entrega-hint">Venda para consumidor final: retirada no balcão.</div>
+                        <div class="small text-secondary mt-1 d-none" id="customer-address"></div>
+                        <div class="small text-warning mt-1 d-none" id="customer-no-address">Este cliente não tem endereço de entrega cadastrado.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card ag-card border-0 mb-4">
+                <div class="card-body p-4">
+                    <label class="form-label fw-semibold" for="product-search">
+                        <i class="bi bi-upc-scan me-1"></i>Buscar produto
+                    </label>
+                    <div class="position-relative">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input id="product-search" class="form-control" type="search" autocomplete="off"
+                                   placeholder="Digite nome, SKU ou EAN" data-url="{{ path('api_product_search') }}">
+                        </div>
+                        <div id="suggestions" class="list-group ag-suggestions d-none"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+                        <h2 class="h6 mb-0">Itens da venda</h2>
+                        <span class="badge text-bg-light border" id="pdv-count">0 itens</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="sale-items">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th style="width: 140px">Qtd.</th>
+                                    <th class="text-end">Preço</th>
+                                    <th class="text-end">Subtotal</th>
+                                    <th style="width: 52px"></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <div id="pdv-empty" class="ag-empty">
+                            <i class="bi bi-cart3"></i>Nenhum item adicionado. Busque um produto acima para começar.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Coluna lateral: resumo, desconto e pagamentos #}
+        <div class="col-12 col-xl-4">
+            <div class="card ag-card border-0 ag-sticky">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Resumo</h2>
+
+                    <dl class="row mb-3 small">
+                        <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
+                        <dd class="col-5 text-end mb-1" id="pdv-subtotal">R$ 0,00</dd>
+                        <dt class="col-7 fw-normal text-secondary">Já pago</dt>
+                        <dd class="col-5 text-end mb-0" id="pdv-paid">R$ 0,00</dd>
+                    </dl>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="desconto">Desconto (R$)</label>
+                        <input id="desconto" class="form-control" name="desconto" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+                    </div>
+
+                    <div class="ag-total mb-3">
+                        <span class="fw-semibold">Total</span>
+                        <strong id="pdv-total">R$ 0,00</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h6 mb-0">Pagamentos</h2>
+                    </div>
+                    <div id="payments" class="mb-2"></div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary w-100 mb-3" id="add-payment">
+                        <i class="bi bi-plus-lg me-1"></i>Adicionar forma de pagamento
+                    </button>
+
+                    <div id="pdv-balance" class="alert alert-secondary py-2 px-3 small mb-3" role="status">
+                        Adicione produtos para liberar o fechamento.
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100" id="finalize" disabled>
+                        <i class="bi bi-check2-circle me-1"></i>Finalizar venda
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+{# Modelo de linha de pagamento, clonado pelo pdv.js. __K__ é trocado por um índice único por linha,
+   o que mantém cada grupo de radios independente e casa forma e valor no POST. #}
+<template id="tpl-pay">
+    <div class="border rounded-3 p-2 mb-2 js-pay-row">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small text-secondary fw-semibold">Forma de pagamento</span>
+            <button type="button" class="btn btn-sm btn-outline-danger js-remove-pay py-0 px-2" aria-label="Remover pagamento">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="row g-2 mb-2">
+            <div class="col-3">
+                <input type="radio" class="btn-check" name="pagamento_forma[__K__]" id="pay-__K__-DINHEIRO" value="DINHEIRO" autocomplete="off" checked>
+                <label class="btn btn-outline-success w-100 h-100 px-1 py-2 d-flex flex-column align-items-center justify-content-center gap-1 lh-1" for="pay-__K__-DINHEIRO">
+                    <i class="bi bi-cash-coin fs-4"></i>
+                    <span class="small text-center">Dinheiro</span>
+                </label>
+            </div>
+            <div class="col-3">
+                <input type="radio" class="btn-check" name="pagamento_forma[__K__]" id="pay-__K__-PIX" value="PIX" autocomplete="off">
+                <label class="btn btn-outline-success w-100 h-100 px-1 py-2 d-flex flex-column align-items-center justify-content-center gap-1 lh-1" for="pay-__K__-PIX">
+                    <i class="bi bi-qr-code fs-4"></i>
+                    <span class="small text-center">PIX</span>
+                </label>
+            </div>
+            <div class="col-3">
+                <input type="radio" class="btn-check" name="pagamento_forma[__K__]" id="pay-__K__-CREDITO" value="CREDITO" autocomplete="off">
+                <label class="btn btn-outline-success w-100 h-100 px-1 py-2 d-flex flex-column align-items-center justify-content-center gap-1 lh-1" for="pay-__K__-CREDITO">
+                    <i class="bi bi-credit-card-2-front fs-4"></i>
+                    <span class="small text-center">Cartão crédito</span>
+                </label>
+            </div>
+            <div class="col-3">
+                <input type="radio" class="btn-check" name="pagamento_forma[__K__]" id="pay-__K__-DEBITO" value="DEBITO" autocomplete="off">
+                <label class="btn btn-outline-success w-100 h-100 px-1 py-2 d-flex flex-column align-items-center justify-content-center gap-1 lh-1" for="pay-__K__-DEBITO">
+                    <i class="bi bi-credit-card fs-4"></i>
+                    <span class="small text-center">Cartão débito</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input class="form-control js-pay-value" name="pagamento_valor[__K__]" type="number" step="0.01" min="0" placeholder="0,00" aria-label="Valor pago" inputmode="decimal">
+        </div>
+    </div>
+</template>
+{% endblock %}
+{% block javascripts %}
+<script src="{{ asset('static/ag/js/pdv.js') }}"></script>
+<script src="{{ asset('static/ag/js/pdv-cliente.js') }}"></script>
+{% endblock %}

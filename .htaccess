@@ -1,0 +1,5 @@
+# Apenas para Apache quando o DocumentRoot aponta para a raiz do projeto.
+# Recomendado: apontar DocumentRoot diretamente para /public.
+RewriteEngine On
+RewriteRule ^$ public/ [L]
+RewriteRule (.*) public/$1 [L]

@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Nova retirada de consumo interno{% endblock %}
+{% block body %}
+<div class="row g-4">
+    <div class="col-12 col-xl-6">
+        <div class="card ag-card border-0 mb-4">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">1. Produtos</h2>
+                <form method="get" action="{{ path('consumo_novo') }}" class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input class="form-control" name="q" value="{{ busca }}" placeholder="Nome, código interno ou código de barras" autofocus>
+                        <button class="btn btn-outline-secondary" type="submit">Buscar</button>
+                    </div>
+                </form>
+
+                {% if resultados|length > 0 %}
+                <div class="list-group mb-3">
+                    {% for p in resultados %}
+                        <form method="post" action="{{ path('consumo_item_adicionar') }}" class="list-group-item d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                            <input type="hidden" name="_token" value="{{ csrf_token('consumo_item') }}">
+                            <input type="hidden" name="produto_id" value="{{ p.id }}">
+                            <input type="hidden" name="q" value="{{ busca }}">
+                            <div>
+                                <div class="fw-semibold">{{ p.nome }}</div>
+                                <div class="small text-secondary">R$ {{ p.preco|number_format(2, ',', '.') }} / {{ p.unidade }}{% if p.sku %} · {{ p.sku }}{% endif %}{% if p.ean %} · {{ p.ean }}{% endif %}</div>
+                            </div>
+                            <div class="d-flex gap-2 align-items-center">
+                                <input name="quantidade" class="form-control form-control-sm" style="width: 90px" value="1" inputmode="decimal" aria-label="Quantidade">
+                                <input name="desconto" class="form-control form-control-sm" style="width: 110px" value="0" inputmode="decimal" aria-label="Desconto em reais">
+                                <button class="btn btn-sm btn-success" type="submit">Adicionar</button>
+                            </div>
+                        </form>
+                    {% endfor %}
+                </div>
+                {% elseif busca != '' %}
+                    <p class="small text-secondary">Nenhum produto ativo encontrado para "{{ busca }}".</p>
+                {% endif %}
+                <div class="form-text">Desconto em reais por item. A política do estabelecimento define se ele é permitido.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+        <div class="card ag-card border-0 mb-4">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">2. Resumo da retirada</h2>
+                {% if resumo.erros|length > 0 %}
+                    <div class="alert alert-danger small">{% for e in resumo.erros %}<div>{{ e }}</div>{% endfor %}</div>
+                {% endif %}
+                {% if carrinho|length == 0 %}
+                    <p class="text-secondary mb-0">Nenhum produto na retirada. Busque e adicione produtos ao lado.</p>
+                {% else %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>Produto</th><th class="text-end">Qtd</th><th class="text-end">Original</th><th class="text-end">Desconto</th><th class="text-end">Devido</th><th></th></tr></thead>
+                        <tbody>
+                        {% for l in resumo.linhas %}
+                            <tr>
+                                <td>{{ l.nome }}</td>
+                                <td class="text-end">{{ l.quantidade|replace({'.': ','}) }} {{ l.unidade }}</td>
+                                <td class="text-end">R$ {{ (l.calc.original / 100)|number_format(2, ',', '.') }}</td>
+                                <td class="text-end">R$ {{ ((l.calc.desconto + l.calc.subsidio) / 100)|number_format(2, ',', '.') }}</td>
+                                <td class="text-end fw-semibold">R$ {{ (l.calc.devido / 100)|number_format(2, ',', '.') }}</td>
+                                <td class="text-end">
+                                    <form method="post" action="{{ path('consumo_item_remover', {produto: l.produto_id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('consumo_item_' ~ l.produto_id) }}">
+                                        <button class="btn btn-sm btn-link text-danger p-0" type="submit" aria-label="Remover"><i class="bi bi-x-lg"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr><th colspan="2">Totais</th><th class="text-end">R$ {{ (resumo.original / 100)|number_format(2, ',', '.') }}</th><th class="text-end">R$ {{ ((resumo.desconto + resumo.subsidio) / 100)|number_format(2, ',', '.') }}</th><th class="text-end">R$ {{ (resumo.devido / 100)|number_format(2, ',', '.') }}</th><th></th></tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="small text-secondary">Política de cobrança: {{ {1: 'Preço normal', 2: 'Preço especial para colaboradores', 3: 'Subsidiado pelo estabelecimento', 4: 'Apenas registro, sem cobrança'}[politica] }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card ag-card border-0">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">3. Colaborador e confirmação</h2>
+                <form method="post" action="{{ path('consumo_confirmar') }}" class="vstack gap-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('consumo_confirmar') }}">
+                    <div>
+                        <label class="form-label fw-semibold" for="colaborador_id">Colaborador já cadastrado</label>
+                        <select id="colaborador_id" name="colaborador_id" class="form-select">
+                            <option value="">Selecione ou digite um novo abaixo</option>
+                            {% for c in colaboradores %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold" for="colaborador_nome">Ou nome de um novo colaborador</label>
+                        <input id="colaborador_nome" name="colaborador_nome" class="form-control" maxlength="120" placeholder="Será cadastrado automaticamente">
+                        <div class="form-text">Na primeira retirada, o nome é cadastrado. Nas próximas, selecione na lista.</div>
+                    </div>
+                    <div>
+                        <label class="form-label fw-semibold" for="observacao">Observação</label>
+                        <input id="observacao" name="observacao" class="form-control" maxlength="500">
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button class="btn btn-success px-4" type="submit" {{ carrinho|length == 0 or resumo.erros|length > 0 ? 'disabled' : '' }}><i class="bi bi-check2 me-1"></i>Confirmar retirada</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

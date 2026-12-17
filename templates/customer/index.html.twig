@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Clientes{% endblock %}
+{% block body %}
+<div class="ag-toolbar">
+    <div class="input-group ag-search">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" placeholder="Buscar por nome, CPF ou e-mail…" aria-label="Buscar clientes" data-table-filter="#customers-table">
+    </div>
+    <a class="btn btn-success" href="{{ path('customer_new') }}"><i class="bi bi-plus-lg me-1"></i>Novo cliente</a>
+</div>
+
+<div class="card ag-card border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="customers-table">
+            <thead>
+                <tr><th>Nome</th><th>CPF</th><th>Contato</th><th>Entrega</th><th>Status</th><th class="text-end">Ações</th></tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr data-search="{{ (item.nome ~ ' ' ~ item.cpf ~ ' ' ~ item.email)|lower }}">
+                    <td class="fw-semibold">{{ item.nome }}</td>
+                    <td>{{ item.cpfFormatado }}</td>
+                    <td>
+                        {{ item.telefoneFormatado }}
+                        <div class="small text-secondary">{{ item.email }}</div>
+                    </td>
+                    <td>
+                        {% if item.enderecoEntrega %}
+                            {{ item.enderecoEntrega.cidade }}/{{ item.enderecoEntrega.uf }}
+                        {% else %}
+                            <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge rounded-pill js-status {{ item.ativo ? 'text-bg-success' : 'text-bg-secondary' }}">
+                            {{ item.ativo ? 'Ativo' : 'Inativo' }}
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary me-1" href="{{ path('customer_edit', {id: item.id}) }}">
+                            <i class="bi bi-pencil me-1"></i>Editar
+                        </a>
+                        <form method="post" action="{{ path('customer_status', {id: item.id}) }}" data-ajax class="d-inline js-toggle-status">
+                            <input type="hidden" name="_token" value="{{ csrf_token('customer_status_' ~ item.id) }}">
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                <i class="bi bi-toggle-on me-1"></i>Alternar status
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="ag-empty"><i class="bi bi-person-vcard"></i>Nenhum cliente cadastrado ainda.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block javascripts %}
+<script>
+    $(document).on('ag:success', 'form.js-toggle-status', function (e, res) {
+        $(this).closest('tr').find('.js-status')
+            .toggleClass('text-bg-success', !!res.ativo)
+            .toggleClass('text-bg-secondary', !res.ativo)
+            .text(res.ativo ? 'Ativo' : 'Inativo');
+    });
+</script>
+{% endblock %}

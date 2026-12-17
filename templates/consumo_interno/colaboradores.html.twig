@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Colaboradores do consumo interno{% endblock %}
+{% block body %}
+<div class="row g-4">
+    <div class="col-12 col-lg-4">
+        <div class="card ag-card border-0">
+            <div class="card-body p-4">
+                <h2 class="h6 mb-3">Novo colaborador</h2>
+                <form method="post" action="{{ path('consumo_colaborador_novo') }}" class="vstack gap-3">
+                    <input type="hidden" name="_token" value="{{ csrf_token('consumo_colaborador') }}">
+                    <input name="nome" class="form-control" maxlength="120" required placeholder="Nome do colaborador">
+                    <button class="btn btn-success" type="submit">Cadastrar</button>
+                </form>
+                <p class="small text-secondary mt-3 mb-0">Colaboradores não são usuários do sistema. Desativar mantém todo o histórico.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-8">
+        <div class="card ag-card border-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Nome</th><th>Cadastro</th><th>Situação</th><th class="text-end">Ação</th></tr></thead>
+                    <tbody>
+                    {% for c in colaboradores %}
+                        <tr>
+                            <td class="fw-semibold">{{ c.nome }}</td>
+                            <td class="small text-secondary">{{ c.data_cadastro|date('d/m/Y') }}</td>
+                            <td>{% if c.ativo %}<span class="badge text-bg-success">Ativo</span>{% else %}<span class="badge text-bg-secondary">Inativo</span>{% endif %}</td>
+                            <td class="text-end">
+                                <form method="post" action="{{ path('consumo_colaborador_situacao', {id: c.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('consumo_colaborador_' ~ c.id) }}">
+                                    <input type="hidden" name="ativo" value="{{ c.ativo ? 0 : 1 }}">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">{{ c.ativo ? 'Desativar' : 'Reativar' }}</button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-primary" href="{{ path('consumo_relatorio_colaborador', {id: c.id}) }}">Histórico</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="ag-empty">Nenhum colaborador cadastrado. Ele é criado na primeira retirada.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

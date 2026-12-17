@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}LGPD e privacidade{% endblock %}
+{% block body %}
+<div class="alert alert-success d-flex gap-3 align-items-start">
+    <i class="bi bi-shield-check fs-3"></i>
+    <div>
+        <div class="fw-semibold">Seu sistema está dentro da LGPD.</div>
+        <div class="small">Dados de clientes são cifrados em trânsito, separados por estabelecimento e acessados só por usuários autorizados. Cada exportação, anonimização e aceite fica registrado. Política versão {{ versao }}, DPO: <a href="mailto:{{ dpo }}">{{ dpo }}</a>.</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="card ag-card border-0 mb-4">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Direitos dos clientes</h2>
+                <p class="small text-secondary mb-3">Para atender o titular, exporte os dados que você tem dele ou remova os dados pessoais.</p>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th>Cliente</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+                        <tbody>
+                        {% for cliente in clientes %}
+                            <tr>
+                                <td class="fw-semibold">{{ cliente.nome }}</td>
+                                <td><span class="badge rounded-pill {{ cliente.ativo ? 'text-bg-success' : 'text-bg-secondary' }}">{{ cliente.ativo ? 'Ativo' : 'Inativo / anonimizado' }}</span></td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ path('lgpd_exportar', {id: cliente.id}) }}"><i class="bi bi-download me-1"></i>Exportar</a>
+                                    {% if cliente.ativo %}
+                                        <form method="post" action="{{ path('lgpd_anonimizar', {id: cliente.id}) }}" class="d-inline" onsubmit="return confirm('Remover os dados pessoais deste cliente? Essa ação não pode ser desfeita.');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('lgpd_anonimizar_' ~ cliente.id) }}">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-eraser me-1"></i>Anonimizar</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3" class="ag-empty"><i class="bi bi-people"></i>Nenhum cliente cadastrado.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-secondary mt-3 mb-0">Documentos fiscais já autorizados e a escrituração das vendas são mantidos pelo prazo legal de guarda. A anonimização remove o nome, CPF, RG, contatos e endereços.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <div class="card ag-card border-0">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Registro de ações</h2>
+                <ul class="list-unstyled small mb-0">
+                    {% for r in registros %}
+                        <li class="border-bottom py-2">
+                            <span class="fw-semibold">{{ r.acao|replace({'_': ' '})|capitalize }}</span>
+                            <span class="text-secondary">· {{ r.criado_em|date('d/m/Y H:i') }}</span>
+                        </li>
+                    {% else %}
+                        <li class="text-secondary">Nenhuma ação registrada ainda.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

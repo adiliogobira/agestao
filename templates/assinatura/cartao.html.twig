@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Assinar com cartão{% endblock %}
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7 col-xl-6">
+        <div class="card ag-card border-0">
+            <div class="card-body p-4 p-lg-5">
+                <h2 class="h5 mb-1">Plano {{ estado.plano_nome }}</h2>
+                <p class="text-secondary mb-4">R$ {{ valor|number_format(2, ',', '.') }} por mês, cobrados automaticamente no cartão. Você pode cancelar quando quiser.</p>
+
+                <div id="cardPaymentBrick_container"></div>
+                <div id="mensagem-cartao" class="alert alert-danger mt-3 d-none" role="alert"></div>
+
+                <div class="small text-secondary mt-4">
+                    <i class="bi bi-lock me-1"></i>Os dados do cartão são enviados direto ao Mercado Pago. Esta plataforma não os recebe nem armazena.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block javascripts %}
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script>
+(function () {
+    var mp = new MercadoPago({{ chavePublica|json_encode|raw }}, { locale: 'pt-BR' });
+    var url = {{ path('assinatura_cartao_criar')|json_encode|raw }};
+    var csrf = {{ csrf_token('assinatura_cartao')|json_encode|raw }};
+    var emailPadrao = {{ email|json_encode|raw }};
+    var aviso = document.getElementById('mensagem-cartao');
+
+    function mostrarErro(texto) {
+        aviso.textContent = texto;
+        aviso.classList.remove('d-none');
+    }
+
+    mp.bricks().create('cardPayment', 'cardPaymentBrick_container', {
+        initialization: { amount: {{ valor|json_encode|raw }}, payer: { email: emailPadrao } },
+        customization: { paymentMethods: { maxInstallments: 1 } },
+        callbacks: {
+            onSubmit: function (dados) {
+                aviso.classList.add('d-none');
+                return fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+                    body: JSON.stringify({ token: dados.token, email: (dados.payer && dados.payer.email) || emailPadrao })
+                }).then(function (r) { return r.json(); }).then(function (d) {
+                    if (d.ok) { window.location.href = d.redirect; } else { mostrarErro(d.erro || 'Não foi possível criar a assinatura.'); }
+                }).catch(function () { mostrarErro('Falha de conexão. Tente novamente.'); });
+            },
+            onError: function () { mostrarErro('Verifique os dados do cartão e tente novamente.'); }
+        }
+    });
+})();
+</script>
+{% endblock %}

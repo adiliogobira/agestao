@@ -1,0 +1,67 @@
+{% extends 'platform/base.html.twig' %}
+{% import 'partials/_form_macros.html.twig' as f %}
+{% block title %}{{ plano ? 'Editar plano' : 'Novo plano' }} — AG Platform{% endblock %}
+{% block page_heading %}{{ plano ? 'Editar plano: ' ~ plano.nome : 'Novo plano' }}{% endblock %}
+{% block body %}
+{% set chave = plano ? 'platform_plano_' ~ plano.id : 'platform_plano_novo' %}
+<form method="post" action="{{ plano ? path('platform_planos_edit', {id: plano.id}) : path('platform_planos_new') }}" class="row g-4">
+    <input type="hidden" name="_token" value="{{ csrf_token(chave) }}">
+
+    <div class="col-12 col-xl-5">
+        <div class="ag-card card border-0 h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Dados do plano</h2>
+                <div class="row g-3">
+                    {{ f.campo('nome', 'Nome', valores.nome, 'text', true, 'col-12', 'maxlength="80" autofocus', '', '', erros.nome|default(null)) }}
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="descricao">Descrição</label>
+                        <textarea id="descricao" name="descricao" rows="3" maxlength="500" class="form-control{{ erros.descricao|default(null) ? ' is-invalid' : '' }}">{{ valores.descricao }}</textarea>
+                        {% if erros.descricao|default(null) %}<div class="invalid-feedback">{{ erros.descricao }}</div>{% endif %}
+                    </div>
+                    {{ f.campo('valor', 'Mensalidade', valores.valor, 'number', true, 'col-12 col-md-6', 'step="0.01" min="0" inputmode="decimal"', 'R$', 'Alterar o valor não muda assinaturas já existentes.', erros.valor|default(null)) }}
+                    {{ f.campo('ordem', 'Ordem na landing', valores.ordem, 'number', false, 'col-12 col-md-6', 'min="0" max="999" step="1"', '', 'Menor número aparece primeiro.', erros.ordem|default(null)) }}
+                    {{ f.campo('limite', 'Usuários incluídos', valores.limite, 'number', false, 'col-12 col-md-6', 'min="1" max="9999" step="1"', '', 'Vazio = ilimitado.', erros.limite|default(null)) }}
+                    <div class="col-12 col-md-6 d-flex flex-column gap-2 pt-md-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="destaque" name="destaque" value="1" {{ valores.destaque ? 'checked' : '' }}>
+                            <label class="form-check-label" for="destaque">Destacar na landing</label>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="ativo" name="ativo" value="1" {{ valores.ativo ? 'checked' : '' }}>
+                            <label class="form-check-label" for="ativo">Ativo (disponível para escolha)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+        <div class="ag-card card border-0 h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Recursos incluídos</h2>
+                {% for grupo, recursos in grupos %}
+                    <div class="mb-4">
+                        <div class="small fw-semibold text-secondary mb-2">{{ grupo }}</div>
+                        <div class="row g-2">
+                            {% for codigo, rotulo in recursos %}
+                                <div class="col-12 col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="rec-{{ codigo }}" name="recursos[]" value="{{ codigo }}" {{ codigo in valores.recursos ? 'checked' : '' }}>
+                                        <label class="form-check-label small" for="rec-{{ codigo }}">{{ rotulo }}</label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 d-flex justify-content-end gap-2">
+        <a class="btn btn-light" href="{{ path('platform_planos_index') }}">Cancelar</a>
+        <button type="submit" class="btn btn-success px-4"><i class="bi bi-check2 me-1"></i>Salvar plano</button>
+    </div>
+</form>
+{% endblock %}

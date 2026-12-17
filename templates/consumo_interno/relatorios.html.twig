@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Relatório de consumo interno{% endblock %}
+{% block body %}
+<div class="card ag-card border-0 mb-4">
+    <div class="card-body p-4">
+        <form method="get" action="{{ path('consumo_relatorios') }}" class="row g-3 align-items-end">
+            <div class="col-6 col-md-2"><label class="form-label small" for="inicio">De</label><input id="inicio" type="date" name="inicio" class="form-control" value="{{ inicio }}"></div>
+            <div class="col-6 col-md-2"><label class="form-label small" for="fim">Até</label><input id="fim" type="date" name="fim" class="form-control" value="{{ fim }}"></div>
+            <div class="col-6 col-md-2"><label class="form-label small" for="mes">Mês de referência</label><input id="mes" type="month" name="mes" class="form-control"></div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small" for="colab">Colaborador</label>
+                <select id="colab" name="colaborador_id" class="form-select"><option value="">Todos</option>{% for c in colaboradores %}<option value="{{ c.id }}" {{ colaboradorId == c.id ? 'selected' : '' }}>{{ c.nome }}</option>{% endfor %}</select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small" for="situacao">Situação</label>
+                <select id="situacao" name="situacao" class="form-select">
+                    <option value="">Todas</option>
+                    {% for s in ['PENDENTE', 'PARCIALMENTE_PAGO', 'PAGO', 'SUBSIDIADO', 'SEM_COBRANCA'] %}<option value="{{ s }}" {{ situacao == s ? 'selected' : '' }}>{{ s|replace({'_': ' '})|capitalize }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-1 d-flex gap-2"><button class="btn btn-success" type="submit">OK</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    {% set cards = [
+        {rotulo: 'Operações', valor: totais.operacoes},
+        {rotulo: 'Produtos retirados', valor: totais.produtos|number_format(3, ',', '.')},
+        {rotulo: 'Valor original', valor: 'R$ ' ~ (totais.original/100)|number_format(2, ',', '.')},
+        {rotulo: 'Descontos', valor: 'R$ ' ~ (totais.descontos/100)|number_format(2, ',', '.')},
+        {rotulo: 'Subsidiado', valor: 'R$ ' ~ (totais.subsidio/100)|number_format(2, ',', '.')},
+        {rotulo: 'Devido', valor: 'R$ ' ~ (totais.devido/100)|number_format(2, ',', '.')},
+        {rotulo: 'Pago', valor: 'R$ ' ~ (totais.pago/100)|number_format(2, ',', '.')},
+        {rotulo: 'Pendente', valor: 'R$ ' ~ (totais.pendente/100)|number_format(2, ',', '.')}
+    ] %}
+    {% for c in cards %}
+        <div class="col-6 col-md-3"><div class="card ag-card border-0 h-100"><div class="card-body p-3"><div class="small text-secondary">{{ c.rotulo }}</div><div class="h5 mb-0">{{ c.valor }}</div></div></div></div>
+    {% endfor %}
+</div>
+
+<div class="card ag-card border-0">
+    <div class="card-body p-4 pb-2 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0">Consolidado por colaborador</h2>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path('consumo_relatorios', {inicio: inicio, fim: fim, colaborador_id: colaboradorId, situacao: situacao, formato: 'csv'}) }}"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+            <button class="btn btn-sm btn-outline-secondary" type="button" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir</button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Colaborador</th><th class="text-end">Operações</th><th class="text-end">Valor original</th><th class="text-end">Descontos</th><th class="text-end">Devido</th><th class="text-end">Pago</th><th class="text-end">Pendente</th><th></th></tr></thead>
+            <tbody>
+            {% for l in linhas %}
+                <tr>
+                    <td class="fw-semibold">{{ l.nome }}</td>
+                    <td class="text-end">{{ l.operacoes }}</td>
+                    <td class="text-end">R$ {{ l.original|number_format(2, ',', '.') }}</td>
+                    <td class="text-end">R$ {{ l.descontos|number_format(2, ',', '.') }}</td>
+                    <td class="text-end">R$ {{ l.devido|number_format(2, ',', '.') }}</td>
+                    <td class="text-end">R$ {{ l.pago|number_format(2, ',', '.') }}</td>
+                    <td class="text-end fw-semibold">R$ {{ l.pendente|number_format(2, ',', '.') }}</td>
+                    <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ path('consumo_relatorio_colaborador', {id: l.id, inicio: inicio, fim: fim}) }}">Detalhar</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="ag-empty">Nenhum consumo no período.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

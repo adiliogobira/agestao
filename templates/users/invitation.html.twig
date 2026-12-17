@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% block title %}Link de ativação | AG Gestão{% endblock %}
+{% block page_heading %}Usuário cadastrado{% endblock %}
+{% block body %}
+<div class="row justify-content-center"><div class="col-12 col-xl-8">
+    <div class="card ag-card border-0"><div class="card-body p-4 p-lg-5">
+        <div class="text-center mb-4"><div class="display-5 text-success"><i class="bi bi-person-check"></i></div><h2 class="h4 mt-3">Cadastro realizado!</h2><p class="text-secondary">O usuário <strong>{{ email }}</strong> está aguardando ativação.</p></div>
+        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>Este link é exibido somente agora. Copie e entregue ao colaborador por um canal seguro. Ele expira em 48 horas e só pode ser usado uma vez.</div>
+        <label class="form-label fw-semibold" for="activationLink">Link pessoal de ativação</label>
+        <div class="input-group mb-3"><input class="form-control" id="activationLink" readonly value="{{ activationUrl }}"><button class="btn btn-success" type="button" onclick="navigator.clipboard.writeText(document.getElementById('activationLink').value)"><i class="bi bi-clipboard me-1"></i>Copiar link</button></div>
+        <p class="small text-secondary">Validade: {{ expiresAt|date('d/m/Y H:i') }}. Não compartilhe este link em grupos ou locais públicos.</p>
+        <a class="btn btn-outline-secondary" href="{{ path('user_index') }}"><i class="bi bi-arrow-left me-1"></i>Voltar à lista de usuários</a>
+    </div></div>
+</div></div>
+{% endblock %}

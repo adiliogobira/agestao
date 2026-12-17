@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Produtos{% endblock %}
+{% block body %}
+<div class="ag-toolbar">
+    <div class="input-group ag-search">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="search" class="form-control" placeholder="Buscar por nome, SKU, EAN ou NCM…" aria-label="Buscar produtos" data-table-filter="#products-table">
+    </div>
+    <a class="btn btn-success" href="{{ path('product_new') }}"><i class="bi bi-plus-lg me-1"></i>Novo produto</a>
+</div>
+
+<div class="card ag-card border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="products-table">
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Códigos</th>
+                    <th>Fiscal</th>
+                    <th>ICMS</th>
+                    <th class="text-end">Preço</th>
+                    <th class="text-end">Estoque</th>
+                    <th>Status</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr data-search="{{ (item.nome ~ ' ' ~ (item.sku ?? '') ~ ' ' ~ (item.ean ?? '') ~ ' ' ~ (item.ncm ?? ''))|lower }}">
+                    <td>
+                        <div class="fw-semibold">{{ item.nome }}</div>
+                        {% if item.categoriaId and categorias[item.categoriaId] is defined %}
+                            <div class="small text-secondary">{{ categorias[item.categoriaId] }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="small">
+                        <div>SKU: {{ item.sku ?? '—' }}</div>
+                        <div class="text-secondary">EAN: {{ item.ean ?? '—' }}</div>
+                    </td>
+                    <td class="small">
+                        {% if item.ncm %}
+                            <div>NCM {{ item.ncm }}</div>
+                            <div class="text-secondary">CFOP {{ item.cfop ?? '—' }} · {{ item.unidade }}</div>
+                        {% else %}
+                            <span class="badge text-bg-warning">Sem NCM</span>
+                        {% endif %}
+                    </td>
+                    <td class="small">
+                        {% if item.situacaoIcms %}
+                            <div>{{ item.situacaoIcms }}</div>
+                            <div class="text-secondary">{{ item.aliquotaIcms|number_format(2, ',', '.') }}%</div>
+                        {% else %}
+                            <span class="text-secondary">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">R$ {{ item.preco|number_format(2, ',', '.') }}</td>
+                    <td class="text-end text-nowrap">{{ item.estoque|number_format(3, ',', '.') }}</td>
+                    <td>
+                        <span class="badge rounded-pill {{ item.ativo ? 'text-bg-success' : 'text-bg-secondary' }}">{{ item.ativo ? 'Ativo' : 'Inativo' }}</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('product_edit', {id: item.id}) }}">
+                            <i class="bi bi-pencil me-1"></i>Editar
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="ag-empty"><i class="bi bi-box-seam"></i>Nenhum produto cadastrado ainda.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

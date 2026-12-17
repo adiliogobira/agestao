@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Pagar com PIX{% endblock %}
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-6">
+        <div class="card ag-card border-0 text-center">
+            <div class="card-body p-4 p-lg-5">
+                <h2 class="h5 mb-1">{{ fatura.referencia }}</h2>
+                <div class="fs-4 fw-semibold text-success-emphasis mb-4">R$ {{ fatura.valor|number_format(2, ',', '.') }}</div>
+
+                {% if qrBase64 %}
+                    <img src="data:image/png;base64,{{ qrBase64 }}" alt="QR Code do PIX" class="img-fluid mb-3" style="max-width: 260px;">
+                {% endif %}
+
+                {% if copiaECola %}
+                    <label class="form-label small text-secondary" for="pix-copia">PIX copia e cola</label>
+                    <div class="input-group mb-3">
+                        <input id="pix-copia" class="form-control form-control-sm" value="{{ copiaECola }}" readonly>
+                        <button class="btn btn-outline-secondary btn-sm" type="button" id="copiar-pix"><i class="bi bi-clipboard me-1"></i>Copiar</button>
+                    </div>
+                {% endif %}
+
+                <p class="small text-secondary mb-0"><span class="spinner-grow spinner-grow-sm me-1" aria-hidden="true"></span>Aguardando o pagamento. Esta página atualiza sozinha quando o PIX for confirmado.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block javascripts %}
+<script>
+(function () {
+    var statusUrl = {{ path('assinatura_pix_status', {id: fatura.id})|json_encode|raw }};
+    var copiar = document.getElementById('copiar-pix');
+    if (copiar) {
+        copiar.addEventListener('click', function () {
+            var campo = document.getElementById('pix-copia');
+            campo.select();
+            navigator.clipboard ? navigator.clipboard.writeText(campo.value) : document.execCommand('copy');
+        });
+    }
+    var timer = setInterval(function () {
+        fetch(statusUrl, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { if (d.pago) { clearInterval(timer); window.location.href = d.redirect; } })
+            .catch(function () {});
+    }, 5000);
+})();
+</script>
+{% endblock %}

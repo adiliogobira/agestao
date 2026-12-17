@@ -1,0 +1,73 @@
+{% extends 'landing/base.html.twig' %}
+{% block title %}AG Gestão Comercial — PDV, estoque e notas fiscais{% endblock %}
+{% block content %}
+<section class="lp-hero py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-7">
+                <span class="badge rounded-pill text-bg-light text-success-emphasis mb-3"><i class="bi bi-shield-lock me-1"></i>Dados protegidos pela LGPD</span>
+                <h1 class="display-5 fw-bold mb-3">Venda, controle e emita nota fiscal no mesmo lugar</h1>
+                <p class="lead mb-4">PDV rápido para balcão e entrega, controle de estoque com NCM e alíquotas, cadastro de clientes e relatórios de vendas e caixa. Tudo em um sistema feito para o pequeno comércio.</p>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a class="btn btn-light btn-lg text-success-emphasis fw-semibold" href="{{ path('landing_planos') }}"><i class="bi bi-tags me-1"></i>Ver planos</a>
+                    <a class="btn btn-outline-light btn-lg" href="{{ path('app_login') }}"><i class="bi bi-box-arrow-in-right me-1"></i>Acessar plataforma</a>
+                </div>
+            </div>
+            <div class="col-12 col-lg-5">
+                <div class="card lp-card p-4 text-dark">
+                    <div class="fw-semibold mb-3">O que você faz no sistema</div>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i>Vende no balcão ou para entrega</li>
+                        <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i>Recebe em dinheiro, PIX, crédito ou débito</li>
+                        <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i>Controla estoque, preços e categorias</li>
+                        <li class="mb-2"><i class="bi bi-check2-circle text-success me-2"></i>Emite NF-e e NFC-e com certificado A1</li>
+                        <li><i class="bi bi-check2-circle text-success me-2"></i>Acompanha vendas por cliente e por dia</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-12 col-md-4"><div class="card lp-card p-4"><span class="lp-icon mb-3"><i class="bi bi-cart3"></i></span><h2 class="h5">PDV ágil</h2><p class="text-secondary mb-0">Busque o produto, adicione ao carrinho e feche em segundos. Vincule o cliente à venda quando precisar de nota ou entrega.</p></div></div>
+            <div class="col-12 col-md-4"><div class="card lp-card p-4"><span class="lp-icon mb-3"><i class="bi bi-boxes"></i></span><h2 class="h5">Estoque e produtos</h2><p class="text-secondary mb-0">Cadastre produtos com código de barras, unidade, categoria e os dados fiscais que a nota exige.</p></div></div>
+            <div class="col-12 col-md-4"><div class="card lp-card p-4"><span class="lp-icon mb-3"><i class="bi bi-file-earmark-text"></i></span><h2 class="h5">Notas fiscais</h2><p class="text-secondary mb-0">Emissão de NF-e e NFC-e com o seu certificado A1, guardado cifrado. Consulte e cancele pelo sistema.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-section bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Planos para o seu tamanho</h2>
+            <p class="text-secondary mb-0">Cobrança mensal, com cartão recorrente ou PIX.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for plano in planos|slice(0, 3) %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card lp-card p-4 {{ plano.destaque ? 'lp-plano-destaque' : '' }}">
+                        <div class="fw-semibold text-success-emphasis">{{ plano.nome }}</div>
+                        <div class="lp-preco">R$ {{ plano.valor_mensal|number_format(2, ',', '.') }}<span class="fs-6 fw-normal text-secondary">/mês</span></div>
+                        <p class="text-secondary small">{{ plano.descricao }}</p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12 text-center text-secondary">Os planos serão exibidos aqui assim que cadastrados.</div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4"><a class="btn btn-success btn-lg px-4" href="{{ path('landing_planos') }}">Comparar planos</a></div>
+    </div>
+</section>
+
+<section class="lp-section">
+    <div class="container">
+        <div class="card lp-card p-4 p-lg-5 text-center">
+            <h2 class="fw-bold">Seus dados ficam com você e protegidos</h2>
+            <p class="text-secondary mx-auto" style="max-width: 640px;">Tratamos dados pessoais conforme a LGPD: você escolhe o que coletar, pode exportar e pedir a remoção dos dados de um cliente, e registramos cada acesso sensível. Leia a <a href="{{ path('landing_privacidade') }}">política de privacidade</a>.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

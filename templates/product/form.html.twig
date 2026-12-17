@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+{% import 'partials/_form_macros.html.twig' as f %}
+{% block page_heading %}{{ editing ? 'Editar produto' : 'Novo produto' }}{% endblock %}
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="card ag-card border-0">
+            <div class="card-body p-4 p-lg-5">
+                {% if error %}
+                    <div class="alert alert-danger d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error }}</span></div>
+                {% endif %}
+
+                <form method="post" action="{{ action }}" data-ajax>
+                    <input type="hidden" name="_token" value="{{ csrf_token('product_form') }}">
+
+                    {# 1. Identificação #}
+                    <section class="mb-5">
+                        {{ f.secao('1', 'Identificação', 'Como o produto aparece no PDV e nos documentos fiscais.') }}
+                        <div class="row g-3">
+                            {{ f.campo('nome', 'Nome do produto', values.nome, 'text', true, 'col-12 col-md-8', 'maxlength="160" autofocus placeholder="Ex.: Gliclazida 60 mg comprimido"', '', '', errors.nome|default(null)) }}
+                            {{ f.campo('sku', 'Código interno (SKU)', values.sku, 'text', false, 'col-12 col-md-4', 'maxlength="60"', '', '', errors.sku|default(null)) }}
+                            {{ f.campo('ean', 'EAN / código de barras', values.ean, 'text', false, 'col-12 col-md-6', 'maxlength="14" inputmode="numeric" placeholder="Deixe em branco se não houver"', '', 'GTIN de 8, 12, 13 ou 14 dígitos, com dígito verificador.', errors.ean|default(null)) }}
+                            {{ f.campo('registro_anvisa', 'Registro ANVISA', values.registro_anvisa, 'text', false, 'col-12 col-md-6', 'maxlength="13" inputmode="numeric"', '', 'Obrigatório para medicamentos. Aparece na descrição da NF-e.', errors.registro_anvisa|default(null)) }}
+                            {{ f.select('unidade', 'Unidade comercial', values.unidade, unidades, true, 'col-6 col-md-3', '', errors.unidade|default(null)) }}
+                            {{ f.select('categoria_id', 'Categoria', values.categoria_id, categorias, false, 'col-6 col-md-9', '', errors.categoria_id|default(null)) }}
+                        </div>
+                    </section>
+
+                    {# 2. Preço e estoque #}
+                    <section class="mb-5">
+                        {{ f.secao('2', 'Preço e estoque', 'Valores de venda e de custo do produto.') }}
+                        <div class="row g-3">
+                            {{ f.campo('preco', 'Preço de venda', values.preco, 'number', true, 'col-6 col-md-3', 'step="0.01" min="0" inputmode="decimal"', 'R$', '', errors.preco|default(null)) }}
+                            {{ f.campo('custo', 'Custo', values.custo, 'number', false, 'col-6 col-md-3', 'step="0.01" min="0" inputmode="decimal"', 'R$', '', errors.custo|default(null)) }}
+                            {{ f.campo('estoque', 'Estoque atual', values.estoque, 'number', false, 'col-6 col-md-3', 'step="0.001" min="0" inputmode="decimal"', '', '', errors.estoque|default(null)) }}
+                            {{ f.campo('aliquota', 'Acréscimo de precificação', values.aliquota, 'number', false, 'col-6 col-md-3', 'step="0.0001" min="0" max="100"', '%', 'Usado no cálculo do preço do PDV. Não é o ICMS da nota.', errors.aliquota|default(null)) }}
+                        </div>
+                    </section>
+
+                    {# 3. Classificação fiscal #}
+                    <section class="mb-5">
+                        {{ f.secao('3', 'Classificação fiscal', 'Dados exigidos na NF-e. Ao informar um NCM cadastrado, as alíquotas são preenchidas automaticamente.') }}
+                        <div class="row g-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold" for="ncm">NCM <span class="text-danger">*</span></label>
+                                <input id="ncm" name="ncm" type="text" value="{{ values.ncm }}" class="form-control{{ errors.ncm|default(null) ? ' is-invalid' : '' }}"
+                                       maxlength="8" inputmode="numeric" placeholder="00000000" required
+                                       data-url="{{ path('api_fiscal_ncm', {codigo: '00000000'}) }}">
+                                {% if errors.ncm|default(null) %}<div class="invalid-feedback">{{ errors.ncm }}</div>{% endif %}
+                            </div>
+                            {{ f.campo('cest', 'CEST', values.cest, 'text', false, 'col-6 col-md-4', 'maxlength="7" inputmode="numeric"', '', 'Quando houver substituição tributária.', errors.cest|default(null)) }}
+                            {{ f.select('origem', 'Origem da mercadoria', values.origem, origens, true, 'col-12 col-md-4', '', errors.origem|default(null)) }}
+                            {{ f.campo('cfop', 'CFOP', values.cfop, 'text', true, 'col-6 col-md-4', 'maxlength="4" inputmode="numeric" placeholder="5102"', '', 'Ex.: 5102 para venda de mercadoria adquirida de terceiros.', errors.cfop|default(null)) }}
+
+                            <div class="col-12">
+                                <div id="ncm-status" class="small text-secondary"></div>
+                            </div>
+
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fw-semibold" for="situacao_icms">Situação tributária do ICMS <span class="text-danger">*</span></label>
+                                <select id="situacao_icms" name="situacao_icms" class="form-select{{ errors.situacao_icms|default(null) ? ' is-invalid' : '' }}" required>
+                                    <option value="">Selecione</option>
+                                    {% for grupo, itens in situacoes %}
+                                        <optgroup label="{{ grupo }}">
+                                            {% for codigo, texto in itens %}
+                                                <option value="{{ codigo }}"{% if (values.situacao_icms ~ '') == (codigo ~ '') %} selected{% endif %}>{{ texto }}</option>
+                                            {% endfor %}
+                                        </optgroup>
+                                    {% endfor %}
+                                </select>
+                                {% if errors.situacao_icms|default(null) %}<div class="invalid-feedback">{{ errors.situacao_icms }}</div>{% endif %}
+                                <div class="form-text">Use CST para regime normal e CSOSN para Simples Nacional.</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {# 4. Tributos #}
+                    <section class="mb-5">
+                        {{ f.secao('4', 'Tributos', 'Alíquotas e situações tributárias de cada imposto.') }}
+                        <div class="row g-3">
+                            {{ f.campo('aliquota_icms', 'Alíquota ICMS', values.aliquota_icms, 'number', true, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_icms|default(null)) }}
+                        </div>
+
+                        <h3 class="h6 text-secondary mt-4 mb-2">IPI</h3>
+                        <div class="row g-3">
+                            {{ f.select('cst_ipi', 'CST do IPI', values.cst_ipi, cstIpi, false, 'col-12 col-md-8', '', errors.cst_ipi|default(null)) }}
+                            {{ f.campo('aliquota_ipi', 'Alíquota IPI', values.aliquota_ipi, 'number', false, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_ipi|default(null)) }}
+                        </div>
+
+                        <h3 class="h6 text-secondary mt-4 mb-2">PIS</h3>
+                        <div class="row g-3">
+                            {{ f.select('cst_pis', 'CST do PIS', values.cst_pis, cstPisCofins, false, 'col-12 col-md-8', '', errors.cst_pis|default(null)) }}
+                            {{ f.campo('aliquota_pis', 'Alíquota PIS', values.aliquota_pis, 'number', false, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_pis|default(null)) }}
+                        </div>
+
+                        <h3 class="h6 text-secondary mt-4 mb-2">COFINS</h3>
+                        <div class="row g-3">
+                            {{ f.select('cst_cofins', 'CST da COFINS', values.cst_cofins, cstPisCofins, false, 'col-12 col-md-8', '', errors.cst_cofins|default(null)) }}
+                            {{ f.campo('aliquota_cofins', 'Alíquota COFINS', values.aliquota_cofins, 'number', false, 'col-6 col-md-4', 'step="0.0001" min="0" max="100"', '%', '', errors.aliquota_cofins|default(null)) }}
+                        </div>
+                    </section>
+
+                    {# 5. Situação do cadastro #}
+                    <section class="mb-4">
+                        {{ f.secao('5', 'Situação', 'Produtos inativos não aparecem na busca do PDV.') }}
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="ativo" name="ativo" value="1" {{ values.ativo ? 'checked' : '' }}>
+                            <label class="form-check-label" for="ativo">Produto ativo</label>
+                        </div>
+                    </section>
+
+                    <hr class="my-4 opacity-25">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span class="small text-secondary"><span class="text-danger">*</span> Campos obrigatórios</span>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-light" href="{{ path('product_index') }}">Cancelar</a>
+                            <button type="submit" class="btn btn-success px-4"><i class="bi bi-check2 me-1"></i>Salvar produto</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block javascripts %}
+<script>
+    (function ($) {
+        'use strict';
+        $(function () {
+            var $ncm = $('#ncm');
+            if (!$ncm.length) return;
+
+            var base = $ncm.data('url');   // termina em 00000000; o código entra no lugar
+            var $status = $('#ncm-status');
+            var ultimo = null;
+
+            function status(classe, texto) {
+                $status.attr('class', 'small ' + classe).text(texto);
+            }
+
+            function preencher(r) {
+                if (r.cest) $('#cest').val(r.cest);
+                if (r.cfop_padrao && !$('#cfop').val()) $('#cfop').val(r.cfop_padrao);
+                $('#situacao_icms').val(r.situacao_icms);
+                $('#aliquota_icms').val(r.aliquota_icms);
+                $('#cst_ipi').val(r.cst_ipi || '');
+                $('#aliquota_ipi').val(r.aliquota_ipi);
+                $('#cst_pis').val(r.cst_pis || '');
+                $('#aliquota_pis').val(r.aliquota_pis);
+                $('#cst_cofins').val(r.cst_cofins || '');
+                $('#aliquota_cofins').val(r.aliquota_cofins);
+            }
+
+            function consultar() {
+                var codigo = String($ncm.val()).trim();
+                if (codigo === ultimo) return;
+                ultimo = codigo;
+
+                if (!/^\d{8}$/.test(codigo)) {
+                    status('text-secondary', codigo ? 'O NCM deve ter 8 dígitos.' : '');
+                    return;
+                }
+
+                status('text-secondary', 'Consultando NCM…');
+                $.getJSON(base.replace(/\d{8}$/, codigo))
+                    .done(function (r) {
+                        status('text-success-emphasis', 'NCM cadastrado: ' + r.descricao + '. Alíquotas preenchidas pela tabela; ajuste se necessário.');
+                        preencher(r);
+                    })
+                    .fail(function () {
+                        status('text-danger-emphasis', 'NCM não cadastrado ou inativo neste estabelecimento. Cadastre-o em Fiscal › NCM e alíquotas antes de salvar.');
+                    });
+            }
+
+            $ncm.on('input change blur', consultar);
+            consultar();
+        });
+    })(window.jQuery);
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+{% import _self as f %}
+
+{% macro campo(nome, rotulo, valor, tipo = 'text', obrigatorio = false, col = 'col-12 col-md-6', extra = '') %}
+    <div class="{{ col }}">
+        <label class="form-label fw-semibold" for="{{ nome }}">
+            {{ rotulo }}{% if obrigatorio %} <span class="text-danger">*</span>{% endif %}
+        </label>
+        <input id="{{ nome }}" class="form-control" name="{{ nome }}" type="{{ tipo }}" value="{{ valor }}"{% if obrigatorio %} required{% endif %} {{ extra|raw }}>
+    </div>
+{% endmacro %}
+
+{% block page_heading %}{{ editing ? 'Editar cliente' : 'Novo cliente' }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="card ag-card border-0">
+            <div class="card-body p-4 p-lg-5">
+                {% if error %}
+                    <div class="alert alert-danger d-flex gap-2"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error }}</span></div>
+                {% endif %}
+
+                <form method="post" action="{{ action }}" data-ajax>
+                    <input type="hidden" name="_token" value="{{ csrf_token('customer_form') }}">
+
+                    <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Dados pessoais</h2>
+                    <div class="row g-4 mb-4">
+                        {{ f.campo('nome', 'Nome completo', values.nome, 'text', true, 'col-12 col-md-8', 'maxlength="160" autofocus placeholder="Ex.: Maria da Silva"') }}
+                        {{ f.campo('data_nascimento', 'Data de nascimento', values.data_nascimento, 'date', true, 'col-12 col-md-4') }}
+                        {{ f.campo('cpf', 'CPF', values.cpf, 'text', true, 'col-12 col-md-6', 'maxlength="14" inputmode="numeric" placeholder="000.000.000-00"') }}
+                        {{ f.campo('rg', 'RG', values.rg, 'text', true, 'col-12 col-md-6', 'maxlength="20"') }}
+                    </div>
+
+                    <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Contato</h2>
+                    <div class="row g-4 mb-4">
+                        {{ f.campo('telefone', 'Telefone (com DDD)', values.telefone, 'tel', true, 'col-12 col-md-6', 'maxlength="15" inputmode="tel" placeholder="(00) 90000-0000"') }}
+                        {{ f.campo('email', 'E-mail', values.email, 'email', true, 'col-12 col-md-6', 'maxlength="180" placeholder="cliente@exemplo.com"') }}
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="receber_email" name="receber_email" value="1" {{ values.receber_email ? 'checked' : '' }}>
+                                <label class="form-check-label" for="receber_email">Receber por e-mail as notas fiscais e comunicados</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="h6 text-uppercase text-secondary fw-bold mb-3">Endereço de entrega</h2>
+                    <div class="row g-4 mb-4">
+                        {{ f.campo('cep', 'CEP', values.cep, 'text', true, 'col-12 col-md-4', 'maxlength="9" inputmode="numeric" placeholder="00000-000"') }}
+                        {{ f.campo('logradouro', 'Logradouro (rua, avenida…)', values.logradouro, 'text', true, 'col-12 col-md-8', 'maxlength="160"') }}
+                        {{ f.campo('numero', 'Número', values.numero, 'text', true, 'col-6 col-md-3', 'maxlength="20"') }}
+                        {{ f.campo('complemento', 'Complemento', values.complemento, 'text', false, 'col-6 col-md-4', 'maxlength="100" placeholder="Apto, bloco, casa…"') }}
+                        {{ f.campo('bairro', 'Bairro', values.bairro, 'text', true, 'col-12 col-md-5', 'maxlength="100"') }}
+                        {{ f.campo('cidade', 'Cidade', values.cidade, 'text', true, 'col-12 col-md-5', 'maxlength="100"') }}
+                        <div class="col-12 col-md-2">
+                            <label class="form-label fw-semibold" for="uf">UF <span class="text-danger">*</span></label>
+                            <select id="uf" name="uf" class="form-select" required>
+                                <option value="">—</option>
+                                {% for sigla in ufs %}
+                                    <option value="{{ sigla }}"{% if values.uf == sigla %} selected{% endif %}>{{ sigla }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <hr class="my-4 opacity-25">
+                    <div class="small text-secondary mb-3"><span class="text-danger">*</span> Campos obrigatórios</div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-success px-4"><i class="bi bi-check2 me-1"></i>Salvar cliente</button>
+                        <a class="btn btn-light" href="{{ path('customer_index') }}">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

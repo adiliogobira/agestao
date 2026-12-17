@@ -1,0 +1,31 @@
+{% extends 'landing/base.html.twig' %}
+{% block title %}Política de privacidade — AG Gestão Comercial{% endblock %}
+{% block content %}
+<section class="lp-section">
+    <div class="container" style="max-width: 880px;">
+        <h1 class="fw-bold mb-1">Política de privacidade e LGPD</h1>
+        <p class="small text-secondary mb-4">Versão {{ versao }}. Encarregado (DPO): <a href="mailto:{{ dpo }}">{{ dpo }}</a>.</p>
+
+        <h2 class="h5 mt-4">Quais dados tratamos</h2>
+        <p class="text-secondary">Dados de quem usa o sistema (nome, e-mail, senha cifrada), dados do estabelecimento (CNPJ, endereço, dados fiscais) e dados de clientes que o estabelecimento cadastra (nome, CPF, RG, data de nascimento, telefone, e-mail e endereço de entrega).</p>
+
+        <h2 class="h5 mt-4">Para que usamos</h2>
+        <p class="text-secondary">Operar o PDV, controlar estoque e caixa, emitir documentos fiscais exigidos por lei, cobrar a assinatura e responder mensagens enviadas pelo formulário de contato.</p>
+
+        <h2 class="h5 mt-4">Como protegemos</h2>
+        <ul class="text-secondary">
+            <li>Certificado digital e códigos de segurança cifrados no banco, com chave mantida fora dele.</li>
+            <li>Separação de dados entre estabelecimentos e controle de acesso por perfil.</li>
+            <li>Registro das exportações, anonimizações e aceites de termo.</li>
+            <li>Os cartões são processados pelo Mercado Pago: a plataforma não armazena número de cartão.</li>
+        </ul>
+
+        <h2 class="h5 mt-4">Seus direitos (titular)</h2>
+        <p class="text-secondary">Você pode pedir confirmação de tratamento, acesso, correção, exportação e eliminação dos seus dados. Para clientes cadastrados por um estabelecimento, o pedido é atendido por ele, no painel em LGPD e privacidade. Documentos fiscais já autorizados são mantidos pelo prazo legal de guarda.</p>
+
+        <h2 class="h5 mt-4">Contato</h2>
+        <p class="text-secondary">Dúvidas ou pedidos: <a href="mailto:{{ dpo }}">{{ dpo }}</a>.</p>
+        <p class="small text-secondary mt-4">Este texto é um modelo. Antes do uso comercial, deve ser revisado por profissional jurídico.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'landing/base.html.twig' %}
+{% block title %}Contato — AG Gestão Comercial{% endblock %}
+{% block content %}
+<section class="lp-section">
+    <div class="container" style="max-width: 720px;">
+        <h1 class="fw-bold mb-2">Contato</h1>
+        <p class="text-secondary mb-4">Quer conhecer o sistema ou tirar uma dúvida? Envie uma mensagem.</p>
+        <div class="card lp-card p-4 p-lg-5">
+            <form method="post" action="{{ path('landing_contato') }}" class="row g-3" novalidate>
+                <input type="hidden" name="_token" value="{{ csrf_token('contato_form') }}">
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-semibold" for="nome">Nome <span class="text-danger">*</span></label>
+                    <input id="nome" name="nome" class="form-control form-control-lg" maxlength="120" value="{{ valores.nome }}" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-semibold" for="email">E-mail <span class="text-danger">*</span></label>
+                    <input id="email" name="email" type="email" class="form-control form-control-lg" maxlength="180" value="{{ valores.email }}" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-semibold" for="telefone">WhatsApp (com DDD)</label>
+                    <input id="telefone" name="telefone" type="tel" inputmode="tel" class="form-control form-control-lg" maxlength="15" value="{{ valores.telefone }}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold" for="mensagem">Mensagem <span class="text-danger">*</span></label>
+                    <textarea id="mensagem" name="mensagem" rows="5" class="form-control" minlength="10" required>{{ valores.mensagem }}</textarea>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="consentimento" name="consentimento" value="1" required>
+                        <label class="form-check-label small" for="consentimento">Concordo que a AG Apps use meus dados apenas para responder esta mensagem, conforme a <a href="{{ path('landing_privacidade') }}">política de privacidade</a>.</label>
+                    </div>
+                </div>
+                <div class="col-12 col-md-auto">
+                    <button type="submit" class="btn btn-success btn-lg w-100 px-5"><i class="bi bi-send me-1"></i>Enviar mensagem</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

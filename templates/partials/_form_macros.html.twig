@@ -1,0 +1,42 @@
+{# Campos padronizados de formulário: texto/número com sufixo, seleção, erro de validação e ajuda. #}
+
+{% macro campo(nome, rotulo, valor = '', tipo = 'text', obrigatorio = false, col = 'col-12 col-md-6', extra = '', sufixo = '', ajuda = '', erro = null) %}
+    <div class="{{ col }}">
+        <label class="form-label fw-semibold" for="{{ nome }}">
+            {{ rotulo }}{% if obrigatorio %} <span class="text-danger">*</span>{% endif %}
+        </label>
+        <div class="{{ sufixo ? 'input-group' : '' }}">
+            <input id="{{ nome }}" name="{{ nome }}" type="{{ tipo }}" value="{{ valor }}"
+                   class="form-control{{ erro ? ' is-invalid' : '' }}"{% if obrigatorio %} required{% endif %} {{ extra|raw }}>
+            {% if sufixo %}<span class="input-group-text">{{ sufixo }}</span>{% endif %}
+            {% if erro %}<div class="invalid-feedback">{{ erro }}</div>{% endif %}
+        </div>
+        {% if ajuda %}<div class="form-text">{{ ajuda }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro select(nome, rotulo, valor = '', opcoes = {}, obrigatorio = false, col = 'col-12 col-md-6', ajuda = '', erro = null) %}
+    <div class="{{ col }}">
+        <label class="form-label fw-semibold" for="{{ nome }}">
+            {{ rotulo }}{% if obrigatorio %} <span class="text-danger">*</span>{% endif %}
+        </label>
+        <select id="{{ nome }}" name="{{ nome }}" class="form-select{{ erro ? ' is-invalid' : '' }}"{% if obrigatorio %} required{% endif %}>
+            <option value="">Selecione</option>
+            {% for chave, texto in opcoes %}
+                <option value="{{ chave }}"{% if (valor ~ '') == (chave ~ '') %} selected{% endif %}>{{ texto }}</option>
+            {% endfor %}
+        </select>
+        {% if erro %}<div class="invalid-feedback">{{ erro }}</div>{% endif %}
+        {% if ajuda %}<div class="form-text">{{ ajuda }}</div>{% endif %}
+    </div>
+{% endmacro %}
+
+{% macro secao(numero, titulo, descricao) %}
+    <header class="d-flex align-items-start gap-3 mb-3 pb-2 border-bottom">
+        <span class="badge rounded-pill text-bg-success mt-1">{{ numero }}</span>
+        <div>
+            <h2 class="h6 mb-0">{{ titulo }}</h2>
+            <p class="small text-secondary mb-0">{{ descricao }}</p>
+        </div>
+    </header>
+{% endmacro %}

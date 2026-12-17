@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+{% block title %}Conta ativada | AG Gestão{% endblock %}
+{% block page_heading %}Conta ativada{% endblock %}
+{% block body %}
+<div class="row justify-content-center"><div class="col-12 col-md-7"><div class="card ag-card border-0"><div class="card-body p-5 text-center">
+    <div class="display-4 text-success"><i class="bi bi-check-circle-fill"></i></div><h2 class="h4 mt-3">Sua conta foi ativada!</h2><p class="text-secondary">A senha foi definida com sucesso para <strong>{{ email }}</strong>.</p>
+    <a class="btn btn-success" href="{{ path('app_login') }}">Ir para o login</a>
+</div></div></div></div>
+{% endblock %}

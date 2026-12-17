@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+{% block title %}Dashboard | AG Gestão Comercial{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block body %}
+<section class="card ag-hero border-0 mb-4">
+    <div class="card-body p-4 p-lg-5 position-relative">
+        <p class="text-uppercase small fw-semibold opacity-75 mb-1">Bem-vindo de volta</p>
+        <h2 class="h3 fw-bold mb-2">Olá, {{ app.user.nome|default('usuário') }}!</h2>
+        <p class="mb-4 opacity-75 col-lg-8 mb-lg-4">Gerencie produtos, vendas e o caixa do seu estabelecimento em um só lugar.</p>
+        <a class="btn btn-light btn-lg fw-semibold" href="{{ path('sale_new') }}">
+            <i class="bi bi-cart-plus me-1"></i>Iniciar uma venda
+        </a>
+    </div>
+</section>
+
+<h2 class="h6 text-uppercase text-secondary fw-semibold mb-3">Módulos</h2>
+<div class="row g-3">
+    {% for m in [
+        {label: 'PDV / Vendas',      desc: 'Vendas e pagamentos',       icon: 'bi-cart3',          tone: 'success', href: path('sale_new')},
+        {label: 'Produtos',          desc: 'Cadastro e estoque',        icon: 'bi-box-seam',       tone: 'info',    href: path('product_index')},
+        {label: 'Categorias',        desc: 'Organização do catálogo',   icon: 'bi-tags',           tone: 'warning', href: path('category_index')},
+        {label: 'Livro caixa',       desc: 'Entradas e saídas',         icon: 'bi-journal-text',   tone: 'primary', href: path('cashbook_report')},
+        {label: 'Relatório de vendas', desc: 'Resumo diário',           icon: 'bi-bar-chart-line', tone: 'danger',  href: path('sales_report')}
+    ] %}
+        <div class="col-12 col-sm-6 col-xl-4">
+            <a class="card ag-module h-100 border-0 text-decoration-none" href="{{ m.href }}">
+                <div class="card-body d-flex align-items-center gap-3 p-4">
+                    <span class="ag-module-icon text-bg-{{ m.tone }}"><i class="bi {{ m.icon }}"></i></span>
+                    <div>
+                        <div class="fw-semibold text-body">{{ m.label }}</div>
+                        <div class="small text-secondary">{{ m.desc }}</div>
+                    </div>
+                    <i class="bi bi-arrow-right ms-auto text-secondary"></i>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="col-12 col-sm-6 col-xl-4">
+            <a class="card ag-module h-100 border-0 text-decoration-none" href="{{ path('settings_edit') }}">
+                <div class="card-body d-flex align-items-center gap-3 p-4">
+                    <span class="ag-module-icon text-bg-secondary"><i class="bi bi-gear"></i></span>
+                    <div>
+                        <div class="fw-semibold text-body">Configurações</div>
+                        <div class="small text-secondary">Dados e alíquotas do estabelecimento</div>
+                    </div>
+                    <i class="bi bi-arrow-right ms-auto text-secondary"></i>
+                </div>
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

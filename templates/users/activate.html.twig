@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% block title %}Definir senha | AG Gestão{% endblock %}
+{% block page_heading %}Ativação de usuário{% endblock %}
+{% block body %}
+<div class="row justify-content-center"><div class="col-12 col-md-8 col-xl-6">
+    <div class="card ag-card border-0"><div class="card-body p-4 p-lg-5">
+        <div class="text-center mb-4"><div class="display-5 text-success"><i class="bi bi-shield-lock"></i></div><h2 class="h4 mt-3">Defina sua senha</h2><p class="text-secondary mb-0">Olá, {{ item.nome }}. Crie uma senha para acessar o AG Gestão.</p></div>
+        {% if errors.geral is defined %}<div class="alert alert-danger">{{ errors.geral }}</div>{% endif %}
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token('activate_user_' ~ token) }}">
+            <div class="mb-3"><label class="form-label fw-semibold" for="password">Nova senha</label><input class="form-control {{ errors.password is defined ? 'is-invalid' }}" type="password" id="password" name="password" minlength="12" autocomplete="new-password" required>{% if errors.password is defined %}<div class="invalid-feedback">{{ errors.password }}</div>{% endif %}<div class="form-text">Use pelo menos 12 caracteres.</div></div>
+            <div class="mb-4"><label class="form-label fw-semibold" for="password_confirmation">Confirme a senha</label><input class="form-control {{ errors.password_confirmation is defined ? 'is-invalid' }}" type="password" id="password_confirmation" name="password_confirmation" minlength="12" autocomplete="new-password" required>{% if errors.password_confirmation is defined %}<div class="invalid-feedback">{{ errors.password_confirmation }}</div>{% endif %}</div>
+            <button class="btn btn-success w-100" type="submit"><i class="bi bi-check2-circle me-1"></i>Ativar minha conta</button>
+        </form>
+    </div></div>
+</div></div>
+{% endblock %}

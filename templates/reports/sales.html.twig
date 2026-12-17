@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+{% block page_heading %}Relatório de vendas{% endblock %}
+{% block body %}
+<div class="card ag-card border-0 mb-4">
+    <div class="card-body p-4">
+        <form class="row g-3 align-items-end" method="get">
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="de">De</label>
+                <input id="de" class="form-control" type="date" name="de" value="{{ de }}">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label" for="ate">Até</label>
+                <input id="ate" class="form-control" type="date" name="ate" value="{{ ate }}">
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="cliente">Cliente</label>
+                <input id="cliente" class="form-control" type="search" name="cliente" value="{{ cliente }}" placeholder="Nome do cliente ou Consumidor Final">
+            </div>
+            <div class="col-12 col-md-auto">
+                <button class="btn btn-success w-100 px-4" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-6">
+        <div class="card ag-card border-0 h-100"><div class="card-body p-4">
+            <div class="small text-secondary">Vendas no período</div>
+            <div class="h4 mb-0">{{ totais.quantidade }}</div>
+        </div></div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card ag-card border-0 h-100"><div class="card-body p-4">
+            <div class="small text-secondary">Total no período</div>
+            <div class="h4 mb-0 text-success-emphasis">R$ {{ totais.total|number_format(2, ',', '.') }}</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card ag-card border-0 mb-4">
+    <div class="px-4 pt-4 pb-2">
+        <h2 class="h6 mb-0">Vendas por cliente</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Cliente</th><th class="text-center">Vendas</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+            {% for r in porCliente %}
+                <tr>
+                    <td class="fw-semibold">{{ r.cliente }}</td>
+                    <td class="text-center"><span class="badge rounded-pill text-bg-secondary">{{ r.quantidade }}</span></td>
+                    <td class="text-end fw-semibold text-success-emphasis">R$ {{ r.total|number_format(2, ',', '.') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="ag-empty"><i class="bi bi-people"></i>Sem vendas no período.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card ag-card border-0 mb-4">
+    <div class="px-4 pt-4 pb-2">
+        <h2 class="h6 mb-0">Vendas por dia</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Data</th><th class="text-center">Vendas</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+            {% for r in dias %}
+                <tr>
+                    <td class="fw-semibold">{{ r.dia|date('d/m/Y') }}</td>
+                    <td class="text-center"><span class="badge rounded-pill text-bg-secondary">{{ r.quantidade }}</span></td>
+                    <td class="text-end fw-semibold text-success-emphasis">R$ {{ r.total|number_format(2, ',', '.') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="ag-empty"><i class="bi bi-bar-chart-line"></i>Sem vendas no período.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card ag-card border-0">
+    <div class="px-4 pt-4 pb-2">
+        <h2 class="h6 mb-0">Detalhe das vendas</h2>
+        {% if vendas|length >= limite %}
+            <div class="small text-secondary">Mostrando as {{ limite }} vendas mais recentes do período. Refine o filtro para ver as demais.</div>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Data/hora</th><th>Nº</th><th>Cliente</th><th>Atendimento</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+            {% for v in vendas %}
+                <tr>
+                    <td class="text-nowrap">{{ v.criada_em|date('d/m/Y H:i') }}</td>
+                    <td class="text-secondary text-nowrap">{{ v.numero }}</td>
+                    <td class="{{ v.cliente == 'Consumidor Final' ? 'text-secondary' : 'fw-semibold' }}">{{ v.cliente }}</td>
+                    <td>
+                        {% if v.tipo_atendimento == 'ENTREGA' %}
+                            <span class="badge rounded-pill text-bg-info">Entrega</span>
+                        {% else %}
+                            <span class="badge rounded-pill text-bg-light border">Balcão</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-semibold text-nowrap">R$ {{ v.total|number_format(2, ',', '.') }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="ag-empty"><i class="bi bi-receipt"></i>Nenhuma venda encontrada.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
